@@ -5,21 +5,26 @@ namespace Crowd\Permission;
 
 use Cake\Cache\Cache;
 use Cake\Core\Configure;
+use Cake\Database\Exception\DatabaseException;
 use Cake\ORM\Locator\LocatorAwareTrait;
 use Crowd\Attribute\PublicAccess;
 use Crowd\Attribute\SignedIn;
 use Crowd\Model\Entity\User;
+use PDOException;
 use ReflectionClass;
 use ReflectionException;
 
 /**
  * Decides whether a user (or a guest) may open a controller action:
  *
- * 1. public actions: everybody (`#[PublicAccess]`, `Crowd.access.public`)
- * 2. guests: nothing else
- * 3. users with a super role: everything
- * 4. `#[SignedIn]` actions and `Crowd.access.signedIn`: every user
- * 5. otherwise the permission matrix of the user's roles
+ * 1. `Crowd.access.always` (sign-in and co.): everybody, cannot be locked
+ * 2. public actions: everybody. The guests column of the matrix decides;
+ *    for controllers it does not list, `Crowd.access.public` and
+ *    `#[PublicAccess]` are the defaults
+ * 3. guests: nothing else
+ * 4. users with a super role: everything
+ * 5. `#[SignedIn]` actions and `Crowd.access.signedIn`: every user
+ * 6. otherwise the permission matrix of the user's roles
  */
 class PermissionChecker
 {
@@ -38,6 +43,13 @@ class PermissionChecker
      * @var array<string, array<string, true>>
      */
     protected static array $grants = [];
+
+    /**
+     * Stored guests column: resource => action => allowed; null = not read yet.
+     *
+     * @var array<string, array<string, bool>>|null
+     */
+    protected static ?array $guests = null;
 
     /**
      * @param \Crowd\Model\Entity\User|null $user Signed-in user (with roles) or null
@@ -63,8 +75,7 @@ class PermissionChecker
     }
 
     /**
-     * Access level of an action: public, signedIn or matrix. Config wins
-     * over attributes; a method attribute over a class attribute.
+     * Access level of an action: public, signedIn or matrix.
      *
      * @param \Crowd\Permission\Action $action Action
      * @return string
@@ -75,21 +86,98 @@ class PermissionChecker
         if (isset(static::$levels[$key])) {
             return static::$levels[$key];
         }
-
-        $level = Action::MATRIX;
         if ($action->isAllRecords()) {
             // Others' records: only super roles and the matrix.
             return static::$levels[$key] = Action::MATRIX;
         }
-        if ($this->matches($key, (array)Configure::read('Crowd.access.public', []))) {
-            $level = Action::PUBLIC;
-        } elseif ($this->matches($key, (array)Configure::read('Crowd.access.signedIn', []))) {
-            $level = Action::SIGNED_IN;
-        } else {
-            $level = $this->attributeLevel($action) ?? Action::MATRIX;
+
+        return static::$levels[$key] = $this->fixedAccess($action)
+            ?? ($this->guestsMay($action) ? Action::PUBLIC : Action::MATRIX);
+    }
+
+    /**
+     * The level the guests column cannot change: public for
+     * `Crowd.access.always`, signedIn for `Crowd.access.signedIn` and
+     * `#[SignedIn]`; null when the column decides.
+     *
+     * @param \Crowd\Permission\Action $action Action (or `*` for the whole controller)
+     * @return string|null
+     */
+    public function fixedAccess(Action $action): ?string
+    {
+        if ($this->matches($action->key(), (array)Configure::read('Crowd.access.always', []))) {
+            return Action::PUBLIC;
         }
 
-        return static::$levels[$key] = $level;
+        return $this->defaultAccess($action) === Action::SIGNED_IN ? Action::SIGNED_IN : null;
+    }
+
+    /**
+     * Level from config and attributes alone, without the guests column.
+     * Config wins over attributes; a method attribute over a class attribute.
+     *
+     * @param \Crowd\Permission\Action $action Action (or `*` for the whole controller)
+     * @return string
+     */
+    public function defaultAccess(Action $action): string
+    {
+        $key = $action->key();
+        if ($this->matches($key, (array)Configure::read('Crowd.access.public', []))) {
+            return Action::PUBLIC;
+        }
+        if ($this->matches($key, (array)Configure::read('Crowd.access.signedIn', []))) {
+            return Action::SIGNED_IN;
+        }
+
+        return $this->attributeLevel($action) ?? Action::MATRIX;
+    }
+
+    /**
+     * Whether guests may open the action: the stored column of its
+     * controller (the action or `*`), else the defaults.
+     *
+     * @param \Crowd\Permission\Action $action Action
+     * @return bool
+     */
+    public function guestsMay(Action $action): bool
+    {
+        $cells = $this->guestCells()[$action->resource()] ?? null;
+        if ($cells !== null) {
+            return ($cells[$action->action] ?? false) || ($cells['*'] ?? false);
+        }
+
+        return $this->defaultAccess($action) === Action::PUBLIC;
+    }
+
+    /**
+     * Stored guests column: resource => action => allowed.
+     *
+     * @return array<string, array<string, bool>>
+     */
+    public function guestCells(): array
+    {
+        if (static::$guests !== null) {
+            return static::$guests;
+        }
+        $config = Configure::read('Crowd.cache');
+        $useCache = is_string($config) && Cache::getConfig($config) !== null;
+        $cells = $useCache ? Cache::read('guests', $config) : null;
+        if (!is_array($cells)) {
+            try {
+                /** @var \Crowd\Model\Table\GuestPermissionsTable $table */
+                $table = $this->fetchTable('Crowd.GuestPermissions');
+                $cells = $table->cells();
+            } catch (DatabaseException | PDOException) {
+                // Table not migrated yet: the defaults apply.
+                return static::$guests = [];
+            }
+            if ($useCache) {
+                Cache::write('guests', $cells, $config);
+            }
+        }
+
+        /** @var array<string, array<string, bool>> $cells */
+        return static::$guests = $cells;
     }
 
     /**
@@ -101,6 +189,7 @@ class PermissionChecker
     {
         static::$levels = [];
         static::$grants = [];
+        static::$guests = null;
         $config = Configure::read('Crowd.cache');
         if (is_string($config) && Cache::getConfig($config)) {
             Cache::clear($config);

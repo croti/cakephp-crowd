@@ -72,10 +72,15 @@ return [
     'authorization' => true,
     // Who may open what without the matrix. Patterns of
     // "[Plugin.][Prefix/]Controller::action"; * matches any text:
-    // 'Pages::*', 'Blog::view', 'Shop.*'. The attributes #[PublicAccess]
-    // and #[SignedIn] on controllers and actions do the same.
+    // 'Pages::*', 'Blog::view', 'Shop.*'.
     'access' => [
-        'public' => ['Crowd.Account::*', 'DebugKit.*'],
+        // Open to everybody, cannot be locked: sign-in, sign-out, password
+        // reset, invitations, registration.
+        'always' => ['Crowd.Account::*', 'DebugKit.*'],
+        // Open to guests until the guests column of the matrix says
+        // otherwise (like #[PublicAccess]).
+        'public' => [],
+        // Every signed-in user, not changeable in the matrix (like #[SignedIn]).
         'signedIn' => ['Crowd.Profile::*'],
     ],
     // Plugins whose controllers are left out of the matrix.

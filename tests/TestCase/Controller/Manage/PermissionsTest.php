@@ -24,6 +24,55 @@ class PermissionsTest extends ManageTestCase
         );
     }
 
+    public function testGuestsColumn(): void
+    {
+        $this->signIn($this->admin);
+        $this->get('/admin/crowd/permissions');
+
+        $this->assertResponseContains('<th scope="col" class="text-center">Guests</th>');
+        // #[PublicAccess] ticks the guests cell by default; it can be unticked.
+        $this->assertResponseRegExp('/name="guests\[\]" value="Pages::open"[^>]*checked/');
+        $this->assertResponseRegExp('/name="guests\[\]" value="Pages::hidden" id="[^"]+" data-crowd/');
+        // Sign-in and signed-in pages cannot be changed.
+        $this->assertResponseContains('always open to everybody');
+        $this->assertResponseContains('open to everybody signed in');
+        $this->assertResponseNotContains('value="Crowd.Account::login"');
+    }
+
+    public function testLockAndOpenForGuests(): void
+    {
+        $this->signIn($this->admin);
+        $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::hidden']]);
+        $this->assertRedirect('/admin/crowd/permissions');
+
+        /** @var \Crowd\Model\Table\GuestPermissionsTable $guests */
+        $guests = $this->getTableLocator()->get('Crowd.GuestPermissions');
+        // Only controllers that differ from their defaults are stored.
+        $this->assertSame(['Pages' => ['*' => false, 'hidden' => true, 'open' => false]], array_map(
+            function (array $cells): array {
+                ksort($cells);
+
+                return $cells;
+            },
+            $guests->cells(),
+        ));
+        $entry = $this->Log->find()->where(['event' => 'permissions_changed', 'target' => 'guests'])->firstOrFail();
+        $this->assertSame(['allowed' => ['Pages::hidden'], 'denied' => ['Pages::open']], $entry->detailList());
+
+        $this->_session = [];
+        $this->get('/open');
+        $this->assertRedirectContains('/login');
+        $this->get('/hidden');
+        $this->assertResponseOk();
+        $this->get('/login');
+        $this->assertResponseOk();
+
+        // Ticked like the defaults again: nothing is stored.
+        $this->signIn($this->admin);
+        $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::open']]);
+        $this->assertSame([], $guests->cells());
+    }
+
     public function testSave(): void
     {
         $this->Permissions->allow($this->editor->id, 'Admin/Articles', 'edit');

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
-"POT-Creation-Date: 2026-12-15 11:16+0000\n"
+"POT-Creation-Date: 2026-12-15 12:24+0000\n"
 "PO-Revision-Date: YYYY-mm-DD HH:MM+ZZZZ\n"
 "Last-Translator: NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <EMAIL@ADDRESS>\n"
@@ -71,11 +71,11 @@ msgstr ""
 msgid "This record belongs to someone else."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/PermissionsController.php:54
+#: ./plugins/Crowd/src/Controller/Manage/PermissionsController.php:67
 msgid "The permissions are saved."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/PermissionsController.php:75
+#: ./plugins/Crowd/src/Controller/Manage/PermissionsController.php:89
 msgid "App"
 msgstr ""
 
@@ -569,39 +569,47 @@ msgstr ""
 msgid "Nothing logged yet."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:17
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:19
 #: ./plugins/Crowd/templates/Manage/Roles/index.php:25
 #: ./plugins/Crowd/templates/element/crowd/manage_header.php:23
 msgid "Permissions"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:37
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:40
+msgid "Differs from the default"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:62
 msgid "Tick what each role may open. \"All actions\" also covers actions added later."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:39
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:63
+msgid "Guests are visitors who are not signed in; what they may open is open to everybody. Sign-in, password reset and invitations always stay open."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:65
 msgid "Super roles may open everything: {0}."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:44
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:70
 #: ./plugins/Crowd/templates/Manage/Roles/index.php:22
 #: ./plugins/Crowd/templates/Manage/Users/index.php:49
 msgid "Role"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:46
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:72
 msgid "All roles"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:55
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:81
 msgid "Show"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:62
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:87
 msgid "Create a role first; super roles need no permissions."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:63
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:88
 #: ./plugins/Crowd/templates/Manage/Roles/form.php:11
 #: ./plugins/Crowd/templates/Manage/Roles/index.php:14
 #: ./plugins/Crowd/templates/Manage/Users/index.php:71
@@ -610,39 +618,55 @@ msgstr ""
 msgid "Roles"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:78
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:103
 msgid "Action"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:95
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:104
+msgid "Guests"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:121
 msgid "all actions"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:101
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:124
+msgid "guests changed"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:128
+msgid "Guests: all actions of {0}"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:133
 msgid "{0}: all actions of {1}"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:110
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:142
 msgid "… also on records of others"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:116
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:148
 msgid "own records"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:123
-msgid "open to everybody"
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:155
+msgid "always open to everybody"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:124
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:156
 msgid "open to everybody signed in"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:132
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:163
+msgid "Guests: {0}"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:171
 msgid "{0}: {1}"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Permissions/index.php:146
+#: ./plugins/Crowd/templates/Manage/Permissions/index.php:185
 msgid "Save permissions"
 msgstr ""
 
