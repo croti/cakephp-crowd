@@ -76,7 +76,7 @@ class InstallCommandTest extends TestCase
         $this->assertSame('/', Configure::read('Crowd.account.path'));
 
         // Again: the administrator exists, nothing is asked.
-        $this->exec('crowd install --skip-migrations', ['/', '/backend/users', 'Admin']);
+        $this->exec('crowd install --yes --skip-migrations');
         $this->assertExitSuccess();
         $this->assertOutputContains('1 user(s) with the super role exist.');
         $this->assertSame(1, $this->getTableLocator()->get('Crowd.Users')->find()->count());
@@ -91,7 +91,10 @@ class InstallCommandTest extends TestCase
         $this->exec('crowd install --yes --skip-migrations');
         $this->assertExitSuccess();
         $this->assertErrorContains('No administrator yet. Create one with: bin/cake crowd create-admin');
+    }
 
+    public function testAdministratorAskedFor(): void
+    {
         $this->exec('crowd install --skip-migrations', ['/', '/admin/crowd', 'Manage', 'y', 'ann@example.com', 'secret123']);
         $this->assertExitSuccess();
         $this->assertOutputContains('Created ann@example.com with the super role.');
