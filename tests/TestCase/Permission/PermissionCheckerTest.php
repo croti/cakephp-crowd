@@ -6,6 +6,7 @@ namespace Crowd\Test\TestCase\Permission;
 use Cake\Core\Configure;
 use Cake\TestSuite\TestCase;
 use Crowd\CrowdPlugin;
+use Crowd\Model\Entity\AccessCell;
 use Crowd\Model\Entity\Role;
 use Crowd\Model\Entity\User;
 use Crowd\Permission\Action;
@@ -16,7 +17,7 @@ class PermissionCheckerTest extends TestCase
 {
     protected array $fixtures = [
         'plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers',
-        'plugin.Crowd.Tokens', 'plugin.Crowd.Permissions', 'plugin.Crowd.GuestPermissions',
+        'plugin.Crowd.Tokens', 'plugin.Crowd.Permissions', 'plugin.Crowd.Access',
         'plugin.Crowd.Log',
     ];
 
@@ -61,43 +62,71 @@ class PermissionCheckerTest extends TestCase
         $checker = new PermissionChecker();
         $open = new Action(null, null, 'Pages', 'open');
         $hidden = new Action(null, null, 'Pages', 'hidden');
-        /** @var \Crowd\Model\Table\GuestPermissionsTable $guests */
-        $guests = $this->getTableLocator()->get('Crowd.GuestPermissions');
+        /** @var \Crowd\Model\Table\AccessTable $access */
+        $access = $this->getTableLocator()->get('Crowd.Access');
 
         // #[PublicAccess] is only the default: the column may lock it ...
         $this->assertSame(Action::PUBLIC, $checker->defaultAccess($open));
         $this->assertNull($checker->fixedAccess($open));
-        $guests->store('Pages', ['*' => false, 'open' => false, 'hidden' => false]);
+        $access->store(AccessCell::GUESTS, 'Pages', ['*' => false, 'open' => false, 'hidden' => false]);
         $this->assertSame(Action::MATRIX, $checker->access($open));
         $this->assertFalse($checker->allows(null, $open));
 
         // ... and open others; stored cells replace all defaults of the controller.
-        $guests->store('Pages', ['hidden' => true]);
+        $access->store(AccessCell::GUESTS, 'Pages', ['hidden' => true]);
         $this->assertSame(Action::PUBLIC, $checker->access($hidden));
         $this->assertSame(Action::MATRIX, $checker->access($open));
-        $guests->store('Pages', ['*' => true]);
+        $access->store(AccessCell::GUESTS, 'Pages', ['*' => true]);
         $this->assertTrue($checker->allows(null, $open));
 
         // Back to the defaults.
-        $guests->store('Pages', null);
+        $access->store(AccessCell::GUESTS, 'Pages', null);
         $this->assertSame(Action::PUBLIC, $checker->access($open));
         $this->assertSame(Action::MATRIX, $checker->access($hidden));
     }
 
-    public function testSignInAndSignedInStayFixed(): void
+    public function testSignedInColumnDecides(): void
+    {
+        $checker = new PermissionChecker();
+        $secret = new Action(null, null, 'Pages', 'secret');
+        $hidden = new Action(null, null, 'Pages', 'hidden');
+        $user = new User(['id' => 1]);
+        $user->roles = [];
+        /** @var \Crowd\Model\Table\AccessTable $access */
+        $access = $this->getTableLocator()->get('Crowd.Access');
+
+        // #[SignedIn] is the default of the column, no longer fixed.
+        $this->assertNull($checker->fixedAccess($secret));
+        $this->assertSame(Action::SIGNED_IN, $checker->access($secret));
+        $this->assertFalse($checker->allows($user, $hidden));
+
+        $access->store(AccessCell::USERS, 'Pages', ['secret' => false, 'hidden' => true]);
+        $this->assertSame(Action::MATRIX, $checker->access($secret));
+        $this->assertFalse($checker->allows($user, $secret));
+        $this->assertSame(Action::SIGNED_IN, $checker->access($hidden));
+        $this->assertTrue($checker->allows($user, $hidden));
+        $this->assertFalse($checker->allows(null, $hidden));
+
+        // Open to guests wins over the signed-in column.
+        $access->store(AccessCell::GUESTS, 'Pages', ['hidden' => true]);
+        $this->assertSame(Action::PUBLIC, $checker->access($hidden));
+    }
+
+    public function testSignInAndWayBackStayFixed(): void
     {
         $checker = new PermissionChecker();
         $login = new Action('Crowd', null, 'Account', 'login');
-        $secret = new Action(null, null, 'Pages', 'secret');
-        /** @var \Crowd\Model\Table\GuestPermissionsTable $guests */
-        $guests = $this->getTableLocator()->get('Crowd.GuestPermissions');
-        $guests->store('Crowd.Account', ['*' => false, 'login' => false]);
-        $guests->store('Pages', ['secret' => true]);
+        $back = new Action('Crowd', null, 'Profile', 'stopImpersonating');
+        /** @var \Crowd\Model\Table\AccessTable $access */
+        $access = $this->getTableLocator()->get('Crowd.Access');
+        $access->store(AccessCell::GUESTS, 'Crowd.Account', ['*' => false, 'login' => false]);
+        $access->store(AccessCell::USERS, 'Crowd.Profile', ['*' => false, 'stopImpersonating' => false]);
 
         $this->assertSame(Action::PUBLIC, $checker->fixedAccess($login));
         $this->assertSame(Action::PUBLIC, $checker->access($login));
-        $this->assertSame(Action::SIGNED_IN, $checker->fixedAccess($secret));
-        $this->assertSame(Action::SIGNED_IN, $checker->access($secret));
+        $this->assertSame(Action::SIGNED_IN, $checker->fixedAccess($back));
+        $this->assertSame(Action::SIGNED_IN, $checker->access($back));
+        $this->assertSame(Action::MATRIX, $checker->access(new Action('Crowd', null, 'Profile', 'index')));
     }
 
     public function testMatches(): void

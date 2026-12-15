@@ -24,19 +24,22 @@ class PermissionsTest extends ManageTestCase
         );
     }
 
-    public function testGuestsColumn(): void
+    public function testGuestsAndSignedInColumns(): void
     {
         $this->signIn($this->admin);
         $this->get('/admin/crowd/permissions');
 
         $this->assertResponseContains('<th scope="col" class="text-center">Guests</th>');
-        // #[PublicAccess] ticks the guests cell by default; it can be unticked.
+        $this->assertResponseContains('<th scope="col" class="text-center">Signed-in users</th>');
+        // Attributes tick the cells by default; they can be unticked.
         $this->assertResponseRegExp('/name="guests\[\]" value="Pages::open"[^>]*checked/');
+        $this->assertResponseRegExp('/name="users\[\]" value="Pages::secret"[^>]*checked/');
         $this->assertResponseRegExp('/name="guests\[\]" value="Pages::hidden" id="[^"]+" data-crowd/');
-        // Sign-in and signed-in pages cannot be changed.
+        // Sign-in and the way back after "sign in as" cannot be changed.
         $this->assertResponseContains('always open to everybody');
-        $this->assertResponseContains('open to everybody signed in');
+        $this->assertResponseContains('always open to everybody signed in');
         $this->assertResponseNotContains('value="Crowd.Account::login"');
+        $this->assertResponseNotContains('value="Crowd.Profile::stopImpersonating"');
     }
 
     public function testLockAndOpenForGuests(): void
@@ -45,17 +48,12 @@ class PermissionsTest extends ManageTestCase
         $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::hidden']]);
         $this->assertRedirect('/admin/crowd/permissions');
 
-        /** @var \Crowd\Model\Table\GuestPermissionsTable $guests */
-        $guests = $this->getTableLocator()->get('Crowd.GuestPermissions');
+        /** @var \Crowd\Model\Table\AccessTable $access */
+        $access = $this->getTableLocator()->get('Crowd.Access');
         // Only controllers that differ from their defaults are stored.
-        $this->assertSame(['Pages' => ['*' => false, 'hidden' => true, 'open' => false]], array_map(
-            function (array $cells): array {
-                ksort($cells);
-
-                return $cells;
-            },
-            $guests->cells(),
-        ));
+        $cells = $access->cells();
+        ksort($cells['guests']['Pages']);
+        $this->assertSame(['guests' => ['Pages' => ['*' => false, 'hidden' => true, 'open' => false, 'secret' => false]]], $cells);
         $entry = $this->Log->find()->where(['event' => 'permissions_changed', 'target' => 'guests'])->firstOrFail();
         $this->assertSame(['allowed' => ['Pages::hidden'], 'denied' => ['Pages::open']], $entry->detailList());
 
@@ -70,7 +68,30 @@ class PermissionsTest extends ManageTestCase
         // Ticked like the defaults again: nothing is stored.
         $this->signIn($this->admin);
         $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::open']]);
-        $this->assertSame([], $guests->cells());
+        $this->assertSame([], $access->cells());
+    }
+
+    public function testSignedInColumn(): void
+    {
+        $ann = $this->user('ann@example.com', []);
+        $this->signIn($this->admin);
+        $this->post('/admin/crowd/permissions', ['users_shown' => '1', 'users' => ['', 'Pages::hidden']]);
+
+        $entry = $this->Log->find()->where(['event' => 'permissions_changed', 'target' => 'signed-in'])->firstOrFail();
+        $details = $entry->detailList();
+        $this->assertSame(['Pages::hidden'], $details['allowed']);
+        // Unticked: also the profile pages, ticked by default.
+        $this->assertContains('Pages::secret', $details['denied']);
+        $this->assertContains('Crowd.Profile::*', $details['denied']);
+
+        $this->signIn($ann);
+        $this->get('/hidden');
+        $this->assertResponseOk();
+        $this->get('/secret');
+        $this->assertResponseCode(403);
+        $this->_session = [];
+        $this->get('/hidden');
+        $this->assertRedirectContains('/login');
     }
 
     public function testSave(): void

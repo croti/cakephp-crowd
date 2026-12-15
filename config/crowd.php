@@ -77,10 +77,12 @@ return [
         // Open to everybody, cannot be locked: sign-in, sign-out, password
         // reset, invitations, registration.
         'always' => ['Crowd.Account::*', 'DebugKit.*'],
-        // Open to guests until the guests column of the matrix says
-        // otherwise (like #[PublicAccess]).
+        // Open to every signed-in user, cannot be locked: the way back after
+        // "sign in as".
+        'alwaysSignedIn' => ['Crowd.Profile::stopImpersonating'],
+        // Defaults of the guests column of the matrix (like #[PublicAccess]).
         'public' => [],
-        // Every signed-in user, not changeable in the matrix (like #[SignedIn]).
+        // Defaults of the signed-in column of the matrix (like #[SignedIn]).
         'signedIn' => ['Crowd.Profile::*'],
     ],
     // Plugins whose controllers are left out of the matrix.

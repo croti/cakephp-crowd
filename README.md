@@ -60,7 +60,7 @@ Crowd checks every request. **Everything is closed by default**: an action is op
 
 1. **Always open**: sign-in, sign-out, password reset, invitations and registration (`Crowd.access.always`). These cannot be locked.
 2. **Public**: anyone, signed in or not. The **guests column** of the matrix decides. For controllers it does not list yet, `Crowd.access.public` and `#[PublicAccess]` are the defaults.
-3. **Signed in**: any signed-in user. Listed in `Crowd.access.signedIn`, or marked `#[SignedIn]`.
+3. **Signed in**: any signed-in user. The **signed-in column** of the matrix decides, with `Crowd.access.signedIn` and `#[SignedIn]` as defaults. Only the way back after "sign in as" (`Crowd.access.alwaysSignedIn`) cannot be locked.
 4. **Super role**: may open everything.
 5. **The matrix**: a role of the user has a permission for the action.
 
@@ -70,7 +70,7 @@ Guests who may not open a page are sent to the sign-in page and come back after 
 'Crowd' => [
     'access' => [
         'public' => ['Pages::*', 'Articles::index', 'Articles::view'],   // defaults of the guests column
-        'signedIn' => ['Crowd.Profile::*', 'Dashboard::index'],
+        'signedIn' => ['Crowd.Profile::*', 'Dashboard::index'],          // defaults of the signed-in column
     ],
 ],
 ```
@@ -102,7 +102,9 @@ bin/cake crowd permissions deny editor "Admin/Articles::delete"
 bin/cake crowd permissions prune                             # drop permissions for actions that no longer exist
 ```
 
-The first column of the matrix is **Guests**, visitors who are not signed in. Untick a controller or an action there to lock it, also one that `Crowd.access.public` or `#[PublicAccess]` opens; tick one to open it to everybody. Crowd stores the column only for controllers that differ from their defaults (marked "guests changed"); tick them like the defaults again and the defaults apply once more. What is open to guests is open to every role as well, so the role cells of such rows are greyed out. A locked page needs a permission in the matrix again, also for signed-in users.
+The first two columns of the matrix are **Guests**, visitors who are not signed in, and **Signed-in users**, everybody signed in whatever their roles. Tick a controller or an action there to open it to them, untick it to lock it, also one that the config or an attribute opens. Crowd stores these columns only for controllers that differ from their defaults (marked "defaults changed"); tick them like the defaults again and the defaults apply once more. What is open to guests is open to everybody signed in, and that to every role, so cells that no longer matter are greyed out.
+
+To lock a page for guests but keep it for everybody signed in, untick it under Guests and tick it under Signed-in users.
 
 Crowd reads the actions from your controllers (app and plugins, except those in `Crowd.discovery.exclude`), so new actions show up without a sync step. A permission `Resource::*` covers all actions of a controller. Permissions are cached in the `_crowd_` cache config and cleared whenever they change.
 
@@ -233,9 +235,10 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
     'middleware' => true,            // false if your app sets up cakephp/authentication itself
     'authorization' => true,         // false: sign-in only, no permission checks
     'access' => [
-        'always' => ['Crowd.Account::*', 'DebugKit.*'],   // cannot be locked
-        'public' => [],                                   // defaults of the guests column
-        'signedIn' => ['Crowd.Profile::*'],
+        'always' => ['Crowd.Account::*', 'DebugKit.*'],                    // cannot be locked
+        'alwaysSignedIn' => ['Crowd.Profile::stopImpersonating'],          // cannot be locked
+        'public' => [],                                                    // defaults of the guests column
+        'signedIn' => ['Crowd.Profile::*'],                                // defaults of the signed-in column
     ],
     'discovery' => ['exclude' => ['DebugKit', 'Bake', 'Migrations']],
     'cache' => '_crowd_',

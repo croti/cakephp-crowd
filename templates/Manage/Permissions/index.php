@@ -9,30 +9,40 @@
  * @var list<\Crowd\Model\Entity\Role> $allRoles
  * @var array<int, array<string, true>> $grants
  * @var array<string, string> $fixed Levels the matrix cannot change: key => public|signedIn
- * @var array<string, array{stored: bool, keys: array<string, array{default: bool, on: bool}>}> $guests
+ * @var array<string, array<string, array{stored: bool, keys: array<string, array{default: bool, on: bool}>}>> $columns guests/users => resource => column
  * @var int $only Role filter
  */
+use Crowd\Model\Entity\AccessCell;
 use Crowd\Permission\Action;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
 echo $this->element('Crowd.crowd/manage_header', ['title' => __d('crowd', 'Permissions')]);
-$columns = count($roles) + 2;
-$guestCheck = function (string $resource, string $action, string $label) use ($guests): string {
-    $cell = $guests[$resource]['keys'][$action] ?? null;
+$width = count($roles) + 3;
+$audiences = [
+    AccessCell::GUESTS => __d('crowd', 'Guests'),
+    AccessCell::USERS => __d('crowd', 'Signed-in users'),
+];
+// A cell of the guests or signed-in column.
+$openCheck = function (string $audience, string $resource, string $action, string $label) use ($columns): string {
+    $cell = $columns[$audience][$resource]['keys'][$action] ?? null;
     if ($cell === null) {
         return '';
     }
     $key = $resource . '::' . $action;
-    $id = 'crowd-g-' . substr(md5($key), 0, 10);
+    $id = 'crowd-' . $audience . '-' . substr(md5($key), 0, 10);
 
     return sprintf(
-        '<input class="form-check-input" type="checkbox" name="guests[]" value="%s" id="%s"%s%s data-crowd-guest="%s">'
+        '<input class="form-check-input" type="checkbox" name="%s[]" value="%s" id="%s"%s%s data-crowd-open="%s" data-crowd-resource="%s">'
         . '<label class="visually-hidden" for="%s">%s</label>%s',
+        $audience,
         h($key),
         $id,
         $cell['on'] ? ' checked' : '',
-        $action === '*' ? ' data-crowd-all="guests|' . h($key) . '"' : ' data-crowd-covered-by="guests|' . h($resource . '::*') . '"',
+        $action === '*'
+            ? ' data-crowd-all="' . $audience . '|' . h($key) . '"'
+            : ' data-crowd-covered-by="' . $audience . '|' . h($resource . '::*') . '"',
+        $audience,
         h($resource),
         $id,
         h($label),
@@ -61,6 +71,7 @@ $check = function (int $roleId, string $key, string $label, ?string $all = null)
     <p class="text-body-secondary mb-0" style="max-width: 48rem;">
         <?= __d('crowd', 'Tick what each role may open. "All actions" also covers actions added later.') ?>
         <?= __d('crowd', 'Guests are visitors who are not signed in; what they may open is open to everybody. Sign-in, password reset and invitations always stay open.') ?>
+        <?= __d('crowd', '"Signed-in users" opens an action to everybody signed in, whatever their roles.') ?>
         <?php if ($super !== []) : ?>
             <?= __d('crowd', 'Super roles may open everything: {0}.', implode(', ', array_map(fn($r) => h($r->name), $super))) ?>
         <?php endif; ?>
@@ -90,8 +101,10 @@ $check = function (int $roleId, string $key, string $label, ?string $all = null)
 <?php endif; ?>
 
 <?= $this->Form->create(null, ['class' => 'crowd-matrix']) ?>
-<input type="hidden" name="guests_shown" value="1">
-<input type="hidden" name="guests[]" value="">
+<?php foreach (array_keys($audiences) as $audience) : ?>
+    <input type="hidden" name="<?= $audience ?>_shown" value="1">
+    <input type="hidden" name="<?= $audience ?>[]" value="">
+<?php endforeach; ?>
 <?php foreach ($roles as $role) : ?>
     <input type="hidden" name="grants[<?= (int)$role->id ?>][]" value="">
 <?php endforeach; ?>
@@ -101,7 +114,9 @@ $check = function (int $roleId, string $key, string $label, ?string $all = null)
             <thead class="sticky-top">
                 <tr>
                     <th scope="col"><?= __d('crowd', 'Action') ?></th>
-                    <th scope="col" class="text-center"><?= __d('crowd', 'Guests') ?></th>
+                    <?php foreach ($audiences as $label) : ?>
+                        <th scope="col" class="text-center"><?= h($label) ?></th>
+                    <?php endforeach; ?>
                     <?php foreach ($roles as $role) : ?>
                         <th scope="col" class="text-center"><?= h($role->name) ?></th>
                     <?php endforeach; ?>
@@ -110,7 +125,7 @@ $check = function (int $roleId, string $key, string $label, ?string $all = null)
             <?php foreach ($groups as $plugin => $resources) : ?>
                 <tbody>
                     <tr>
-                        <th scope="rowgroup" colspan="<?= $columns ?>" class="bg-body-tertiary text-body-emphasis pt-3"><?= h($plugin) ?></th>
+                        <th scope="rowgroup" colspan="<?= $width ?>" class="bg-body-tertiary text-body-emphasis pt-3"><?= h($plugin) ?></th>
                     </tr>
                     <?php foreach ($resources as $resource => $actions) :
                         $matrix = array_filter($actions, fn(Action $a): bool => !isset($fixed[$a->key()])); ?>
@@ -120,13 +135,15 @@ $check = function (int $roleId, string $key, string $label, ?string $all = null)
                                 <?php if ($matrix !== []) : ?>
                                     <span class="small fw-normal text-body-secondary">· <?= __d('crowd', 'all actions') ?></span>
                                 <?php endif; ?>
-                                <?php if (!empty($guests[$resource]['stored'])) : ?>
-                                    <span class="badge bg-body-secondary text-body-emphasis border fw-normal ms-1"><?= __d('crowd', 'guests changed') ?></span>
+                                <?php if (!empty($columns[AccessCell::GUESTS][$resource]['stored']) || !empty($columns[AccessCell::USERS][$resource]['stored'])) : ?>
+                                    <span class="badge bg-body-secondary text-body-emphasis border fw-normal ms-1"><?= __d('crowd', 'defaults changed') ?></span>
                                 <?php endif; ?>
                             </th>
-                            <td class="text-center">
-                                <?= $guestCheck($resource, '*', __d('crowd', 'Guests: all actions of {0}', $resource)) ?>
-                            </td>
+                            <?php foreach ($audiences as $audience => $label) : ?>
+                                <td class="text-center">
+                                    <?= $openCheck($audience, $resource, '*', __d('crowd', '{0}: all actions of {1}', $label, $resource)) ?>
+                                </td>
+                            <?php endforeach; ?>
                             <?php foreach ($roles as $role) : ?>
                                 <td class="text-center">
                                     <?php if ($matrix !== []) : ?>
@@ -150,19 +167,22 @@ $check = function (int $roleId, string $key, string $label, ?string $all = null)
                                     </td>
                                 <?php endif; ?>
                                 <?php if (isset($fixed[$action->key()])) : ?>
-                                    <td colspan="<?= count($roles) + 1 ?>" class="text-center small text-body-secondary">
+                                    <td colspan="<?= count($roles) + 2 ?>" class="text-center small text-body-secondary">
                                         <?= $fixed[$action->key()] === Action::PUBLIC
                                             ? __d('crowd', 'always open to everybody')
-                                            : __d('crowd', 'open to everybody signed in') ?>
+                                            : __d('crowd', 'always open to everybody signed in') ?>
                                     </td>
                                 <?php else : ?>
-                                    <td class="text-center">
-                                        <?= $action->isAllRecords() ? '' : $guestCheck(
-                                            $resource,
-                                            $action->action,
-                                            __d('crowd', 'Guests: {0}', $action->key()),
-                                        ) ?>
-                                    </td>
+                                    <?php foreach ($audiences as $audience => $label) : ?>
+                                        <td class="text-center">
+                                            <?= $action->isAllRecords() ? '' : $openCheck(
+                                                $audience,
+                                                $resource,
+                                                $action->action,
+                                                __d('crowd', '{0}: {1}', $label, $action->key()),
+                                            ) ?>
+                                        </td>
+                                    <?php endforeach; ?>
                                     <?php foreach ($roles as $role) : ?>
                                         <td class="text-center">
                                             <?= $check(
@@ -196,25 +216,40 @@ document.querySelectorAll('.crowd-matrix [data-crowd-all]').forEach(function (al
     all.addEventListener('change', update);
     update();
 });
-// What guests may open is open to everybody: grey the role cells of the row.
+// Open to guests: open to everybody signed in as well; open to everybody
+// signed in: to every role. Grey the cells that no longer matter.
 document.querySelectorAll('.crowd-matrix tr').forEach(function (row) {
-    var guest = row.querySelector('[data-crowd-guest]');
-    if (!guest) {
+    var boxes = {};
+    row.querySelectorAll('[data-crowd-open]').forEach(function (box) {
+        boxes[box.dataset.crowdOpen] = box;
+    });
+    if (!boxes.guests) {
         return;
     }
-    var all = guest.dataset.crowdAll ? null
-        : document.querySelector('[data-crowd-all="guests|' + guest.dataset.crowdGuest + '::*"]');
+    var resource = boxes.guests.dataset.crowdResource;
+    var star = function (audience) {
+        return boxes[audience].dataset.crowdAll ? null
+            : document.querySelector('[data-crowd-all="' + audience + '|' + resource + '::*"]');
+    };
+    var on = function (audience) {
+        var all = star(audience);
+        return boxes[audience].checked || (all !== null && all.checked);
+    };
     var roles = row.querySelectorAll('input[name^="grants["]');
     function update() {
-        var open = guest.checked || (all !== null && all.checked);
+        var guests = on('guests');
+        boxes.users.closest('td').classList.toggle('opacity-25', guests);
         roles.forEach(function (box) {
-            box.closest('td').classList.toggle('opacity-25', open);
+            box.closest('td').classList.toggle('opacity-25', guests || on('users'));
         });
     }
-    guest.addEventListener('change', update);
-    if (all) {
-        all.addEventListener('change', update);
-    }
+    ['guests', 'users'].forEach(function (audience) {
+        boxes[audience].addEventListener('change', update);
+        var all = star(audience);
+        if (all) {
+            all.addEventListener('change', update);
+        }
+    });
     update();
 });
 JS, ['block' => true]);

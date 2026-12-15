@@ -389,6 +389,12 @@ msgstr "Noch nichts protokolliert."
 msgid "Permissions"
 msgstr "Rechte"
 
+msgid "Guests"
+msgstr "Gäste"
+
+msgid "Signed-in users"
+msgstr "Angemeldete"
+
 msgid "Differs from the default"
 msgstr "Weicht von der Voreinstellung ab"
 
@@ -397,6 +403,9 @@ msgstr "Haken Sie an, was jede Rolle öffnen darf. „Alle Aktionen“ gilt auch
 
 msgid "Guests are visitors who are not signed in; what they may open is open to everybody. Sign-in, password reset and invitations always stay open."
 msgstr "Gäste sind Besucher, die nicht angemeldet sind; was sie öffnen dürfen, steht allen offen. Anmeldung, Passwort-Reset und Einladungen bleiben immer offen."
+
+msgid "\"Signed-in users\" opens an action to everybody signed in, whatever their roles."
+msgstr "„Angemeldete“ öffnet eine Aktion für alle, die angemeldet sind, unabhängig von ihren Rollen."
 
 msgid "Super roles may open everything: {0}."
 msgstr "Superrollen dürfen alles: {0}."
@@ -419,17 +428,11 @@ msgstr "Rollen"
 msgid "Action"
 msgstr "Aktion"
 
-msgid "Guests"
-msgstr "Gäste"
-
 msgid "all actions"
 msgstr "alle Aktionen"
 
-msgid "guests changed"
-msgstr "Gäste angepasst"
-
-msgid "Guests: all actions of {0}"
-msgstr "Gäste: alle Aktionen von {0}"
+msgid "defaults changed"
+msgstr "Voreinstellung geändert"
 
 msgid "{0}: all actions of {1}"
 msgstr "{0}: alle Aktionen von {1}"
@@ -443,11 +446,8 @@ msgstr "eigene Datensätze"
 msgid "always open to everybody"
 msgstr "immer für alle offen"
 
-msgid "open to everybody signed in"
-msgstr "für alle Angemeldeten offen"
-
-msgid "Guests: {0}"
-msgstr "Gäste: {0}"
+msgid "always open to everybody signed in"
+msgstr "immer für alle Angemeldeten offen"
 
 msgid "{0}: {1}"
 msgstr "{0}: {1}"

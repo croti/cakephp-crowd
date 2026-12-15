@@ -5,9 +5,9 @@ namespace Crowd\Test\Fixture;
 
 use Cake\TestSuite\Fixture\TestFixture;
 
-class GuestPermissionsFixture extends TestFixture
+class AccessFixture extends TestFixture
 {
-    public string $table = 'crowd_guest_permissions';
+    public string $table = 'crowd_access';
 
     public array $records = [];
 }

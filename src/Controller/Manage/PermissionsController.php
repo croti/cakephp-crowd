@@ -4,10 +4,11 @@ declare(strict_types=1);
 namespace Crowd\Controller\Manage;
 
 use Cake\Http\Response;
+use Crowd\Model\Entity\AccessCell;
 use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\Permission;
 use Crowd\Model\Entity\Role;
-use Crowd\Model\Table\GuestPermissionsTable;
+use Crowd\Model\Table\AccessTable;
 use Crowd\Model\Table\PermissionsTable;
 use Crowd\Permission\Action;
 use Crowd\Permission\ActionScanner;
@@ -16,15 +17,15 @@ use function Cake\I18n\__d;
 
 /**
  * The permission matrix: the actions of all controllers (rows) against
- * guests and the roles (columns). Actions that are always open
- * (`Crowd.access.always`) or open to every signed-in user, and super
- * roles, need no cell; they are shown, not editable.
+ * guests, everybody signed in and the roles (columns). Actions that are
+ * always open (`Crowd.access.always`, `Crowd.access.alwaysSignedIn`) and
+ * super roles need no cell; they are shown, not editable.
  */
 class PermissionsController extends AppController
 {
     protected PermissionsTable $Permissions;
 
-    protected GuestPermissionsTable $GuestPermissions;
+    protected AccessTable $Access;
 
     protected PermissionChecker $checker;
 
@@ -37,9 +38,9 @@ class PermissionsController extends AppController
         /** @var \Crowd\Model\Table\PermissionsTable $permissions */
         $permissions = $this->fetchTable('Crowd.Permissions');
         $this->Permissions = $permissions;
-        /** @var \Crowd\Model\Table\GuestPermissionsTable $guests */
-        $guests = $this->fetchTable('Crowd.GuestPermissions');
-        $this->GuestPermissions = $guests;
+        /** @var \Crowd\Model\Table\AccessTable $access */
+        $access = $this->fetchTable('Crowd.Access');
+        $this->Access = $access;
         $this->checker = new PermissionChecker();
     }
 
@@ -62,7 +63,7 @@ class PermissionsController extends AppController
 
         $fixed = $this->fixed($groups);
         if ($this->request->is(['post', 'put'])) {
-            $this->saveGuests($this->guests($groups, $fixed));
+            $this->saveColumns($this->columns($groups, $fixed));
             $this->save($roles, $this->validKeys($groups, $fixed));
             $this->Flash->success(__d('crowd', 'The permissions are saved.'));
 
@@ -70,7 +71,7 @@ class PermissionsController extends AppController
         }
 
         $this->set(compact('groups', 'roles', 'super', 'only', 'fixed'));
-        $this->set('guests', $this->guests($groups, $fixed));
+        $this->set('columns', $this->columns($groups, $fixed));
         $this->set('grants', $this->grants());
         $this->set('allRoles', $all);
 
@@ -143,17 +144,18 @@ class PermissionsController extends AppController
     }
 
     /**
-     * The guests column per controller: its keys (action or `*`) with the
-     * default and the current state, and whether it is stored.
+     * The guests and signed-in columns per controller: its keys (action
+     * or `*`) with the default and the current state, and whether the
+     * column is stored for it.
      *
      * @param array<string, array<string, list<\Crowd\Permission\Action>>> $groups Groups
      * @param array<string, string> $fixed Fixed levels
-     * @return array<string, array{stored: bool, keys: array<string, array{default: bool, on: bool}>}>
+     * @return array<string, array<string, array{stored: bool, keys: array<string, array{default: bool, on: bool}>}>> audience => resource => column
      */
-    protected function guests(array $groups, array $fixed): array
+    protected function columns(array $groups, array $fixed): array
     {
-        $cells = $this->checker->guestCells();
-        $guests = [];
+        $stored = $this->checker->columns();
+        $columns = [AccessCell::GUESTS => [], AccessCell::USERS => []];
         foreach ($groups as $resources) {
             foreach ($resources as $resource => $actions) {
                 $open = array_filter(
@@ -164,21 +166,26 @@ class PermissionsController extends AppController
                     continue;
                 }
                 $first = reset($open);
-                $all = new Action($first->plugin, $first->prefix, $first->controller, '*');
-                $stored = $cells[$resource] ?? null;
-                $keys = [];
-                foreach (array_merge([$all], array_values($open)) as $action) {
-                    $default = $this->checker->defaultAccess($action) === Action::PUBLIC;
-                    $keys[$action->action] = [
-                        'default' => $default,
-                        'on' => $stored !== null ? ($stored[$action->action] ?? false) : $default,
-                    ];
+                $rows = array_merge(
+                    [new Action($first->plugin, $first->prefix, $first->controller, '*')],
+                    array_values($open),
+                );
+                foreach (array_keys($columns) as $audience) {
+                    $cells = $stored[$audience][$resource] ?? null;
+                    $keys = [];
+                    foreach ($rows as $action) {
+                        $default = $this->checker->openByDefault($audience, $action);
+                        $keys[$action->action] = [
+                            'default' => $default,
+                            'on' => $cells !== null ? ($cells[$action->action] ?? false) : $default,
+                        ];
+                    }
+                    $columns[$audience][$resource] = ['stored' => $cells !== null, 'keys' => $keys];
                 }
-                $guests[$resource] = ['stored' => $stored !== null, 'keys' => $keys];
             }
         }
 
-        return $guests;
+        return $columns;
     }
 
     /**
@@ -198,43 +205,48 @@ class PermissionsController extends AppController
     }
 
     /**
-     * Store the submitted guests column. A controller whose cells equal
-     * its defaults is not stored, so later changes of the defaults apply.
+     * Store the submitted guests and signed-in columns. A controller whose
+     * cells equal its defaults is not stored, so later changes of the
+     * defaults apply.
      *
-     * @param array<string, array{stored: bool, keys: array<string, array{default: bool, on: bool}>}> $guests Current column
+     * @param array<string, array<string, array{stored: bool, keys: array<string, array{default: bool, on: bool}>}>> $columns Current columns
      * @return void
      */
-    protected function saveGuests(array $guests): void
+    protected function saveColumns(array $columns): void
     {
-        if (!$this->request->getData('guests_shown')) {
-            return;
-        }
-        $submitted = array_flip(array_filter((array)$this->request->getData('guests'), 'is_string'));
-        $allowed = [];
-        $denied = [];
-        foreach ($guests as $resource => $column) {
-            $wanted = [];
-            $defaults = [];
-            $current = [];
-            foreach ($column['keys'] as $action => $cell) {
-                $wanted[$action] = isset($submitted[$resource . '::' . $action]);
-                $defaults[$action] = $cell['default'];
-                $current[$action] = $cell['on'];
-            }
-            if ($wanted === $current) {
+        $targets = [AccessCell::GUESTS => 'guests', AccessCell::USERS => 'signed-in'];
+        foreach ($columns as $audience => $resources) {
+            if (!$this->request->getData($audience . '_shown')) {
                 continue;
             }
-            $this->GuestPermissions->store($resource, $wanted === $defaults ? null : $wanted);
-            foreach ($wanted as $action => $on) {
-                if ($on && !$current[$action]) {
-                    $allowed[] = $resource . '::' . $action;
-                } elseif (!$on && $current[$action]) {
-                    $denied[] = $resource . '::' . $action;
+            $submitted = array_flip(array_filter((array)$this->request->getData($audience), 'is_string'));
+            $allowed = [];
+            $denied = [];
+            foreach ($resources as $resource => $column) {
+                $wanted = [];
+                $defaults = [];
+                $current = [];
+                foreach ($column['keys'] as $action => $cell) {
+                    $wanted[$action] = isset($submitted[$resource . '::' . $action]);
+                    $defaults[$action] = $cell['default'];
+                    $current[$action] = $cell['on'];
+                }
+                if ($wanted === $current) {
+                    continue;
+                }
+                $this->Access->store($audience, $resource, $wanted === $defaults ? null : $wanted);
+                foreach ($wanted as $action => $on) {
+                    if ($on && !$current[$action]) {
+                        $allowed[] = $resource . '::' . $action;
+                    } elseif (!$on && $current[$action]) {
+                        $denied[] = $resource . '::' . $action;
+                    }
                 }
             }
-        }
-        if ($allowed !== [] || $denied !== []) {
-            $this->audit(LogEntry::PERMISSIONS_CHANGED, 'guests', array_filter(compact('allowed', 'denied')));
+            if ($allowed !== [] || $denied !== []) {
+                $details = array_filter(compact('allowed', 'denied'));
+                $this->audit(LogEntry::PERMISSIONS_CHANGED, $targets[$audience], $details);
+            }
         }
     }
 
