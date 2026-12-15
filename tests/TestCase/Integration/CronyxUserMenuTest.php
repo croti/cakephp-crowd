@@ -35,6 +35,20 @@ class CronyxUserMenuTest extends ManageTestCase
         parent::tearDown();
     }
 
+    public function testAvatar(): void
+    {
+        Configure::write('Crowd.profile.avatar.url', '/pictures');
+        $profiles = $this->getTableLocator()->get('Crowd.Profiles');
+        $profile = $profiles->newEmptyEntity();
+        $profile->set('user_id', $this->admin->id);
+        $profile->set('avatar', '0123456789abcdef.webp');
+        $profiles->saveOrFail($profile);
+        $this->signIn($this->admin);
+        $this->get('/open');
+
+        $this->assertSame('/pictures/0123456789abcdef.webp', $this->viewVariable('cronyxUser')['avatar']);
+    }
+
     public function testGuests(): void
     {
         $this->get('/open');
@@ -51,7 +65,7 @@ class CronyxUserMenuTest extends ManageTestCase
         $this->get('/open');
 
         $this->assertSame(
-            ['name' => 'Admin', 'email' => 'admin@example.com', 'role' => 'Administrator'],
+            ['name' => 'Admin', 'email' => 'admin@example.com', 'role' => 'Administrator', 'avatar' => null],
             $this->viewVariable('cronyxUser'),
         );
         $links = Configure::read('Cronyx.admin.user.links');

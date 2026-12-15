@@ -27,7 +27,7 @@ abstract class ManageTestCase extends TestCase
     protected array $fixtures = [
         'plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers',
         'plugin.Crowd.Tokens', 'plugin.Crowd.Permissions', 'plugin.Crowd.Access',
-        'plugin.Crowd.Log',
+        'plugin.Crowd.Log', 'plugin.Crowd.Profiles',
     ];
 
     protected UsersTable $Users;

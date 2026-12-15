@@ -42,6 +42,36 @@ return [
         'from' => null,
     ],
 
+    // Profile (/profile). Account data (name, user name, e-mail address,
+    // language, password) stay in crowd_users; everything else is in a
+    // profile table, one row per user (column user_id).
+    'profile' => [
+        // Table of the profiles: Crowd's (picture and short text), your own
+        // (any table with a user_id column, e.g. 'Profiles'), or false for
+        // none. Users get it as association "Profiles" (property `profile`).
+        'table' => 'Crowd.Profiles',
+        // Element with the profile fields of the form, e.g. your own
+        // 'profile_fields' (templates/element/profile_fields.php).
+        'element' => 'Crowd.crowd/profile/details',
+        // Controller of /profile and /profile/password: null = Crowd's;
+        // 'Profile' = App\Controller\ProfileController, 'Shop.Profile' = a
+        // plugin's. Extend Crowd\Controller\ProfileController to keep the
+        // e-mail and password handling (and Crowd's templates, as long as
+        // the app has none of its own).
+        'controller' => null,
+        // Profile pictures (behavior Crowd.Avatar).
+        'avatar' => [
+            // Folder below webroot/, or an absolute path (then set 'url').
+            'path' => 'files/crowd/avatars',
+            // URL of the folder; null: derived from 'path'.
+            'url' => null,
+            // Largest file in bytes.
+            'maxSize' => 2000000,
+            // Allowed types (of jpg, png, gif, webp), judged by the content.
+            'types' => ['jpg', 'png', 'gif', 'webp'],
+        ],
+    ],
+
     // Management pages: users, roles, permissions, log. The path may lie in
     // any area or none: '/admin/crowd', '/backend/users', '/crowd'.
     // false = no routes. Who may open them is set in the permission matrix

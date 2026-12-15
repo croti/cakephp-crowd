@@ -1,13 +1,23 @@
 <?php
 /**
+ * Own profile: account data, profile fields (Crowd.profile.element) and the
+ * sections other plugins and the app add (event Crowd.Profile.sections).
+ * Each part is an element of its own, to override one at a time:
+ * crowd/profile/account, crowd/profile/details, crowd/profile/section.
+ *
  * @var \Cake\View\View $this
  * @var \Crowd\Model\Entity\User $user
  * @var bool $impersonating
+ * @var list<array{title: string|null, element: string, data: array<string, mixed>}> $sections
  */
+use Cake\Core\Configure;
+use Crowd\CrowdPlugin;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
 $this->assign('title', __d('crowd', 'Your profile'));
+$details = Configure::read('Crowd.profile.element');
+$hasProfile = CrowdPlugin::profileTable() !== null && is_string($details) && $details !== '';
 ?>
 <div class="crowd-profile" style="max-width: 36rem;">
     <?= $this->element('Crowd.crowd/page_title') ?>
@@ -16,39 +26,34 @@ $this->assign('title', __d('crowd', 'Your profile'));
             <span><?= __d('crowd', 'You are signed in as {0}.', h($user->display_name)) ?></span>
             <?= $this->Form->postLink(
                 __d('crowd', 'Back to my account'),
-                ['action' => 'stopImpersonating'],
+                ['plugin' => 'Crowd', 'prefix' => false, 'controller' => 'Profile', 'action' => 'stopImpersonating'],
                 ['class' => 'btn btn-sm btn-warning'],
             ) ?>
         </div>
     <?php endif; ?>
+    <?= $this->Form->create($user, ['class' => 'crowd-form', 'type' => 'file']) ?>
     <div class="card mb-4">
         <div class="card-body">
-            <?= $this->Form->create($user, ['class' => 'crowd-form']) ?>
-            <?= $this->element('Crowd.crowd/field', ['field' => 'name', 'options' => [
-                'label' => __d('crowd', 'Name'),
-                'autocomplete' => 'name',
-            ]]) ?>
-            <?= $this->element('Crowd.crowd/field', ['field' => 'username', 'options' => [
-                'label' => __d('crowd', 'User name'),
-                'autocomplete' => 'username',
-                'help' => __d('crowd', 'Optional; you can sign in with it instead of the e-mail address.'),
-            ]]) ?>
-            <?= $this->element('Crowd.crowd/field', ['field' => 'email', 'options' => [
-                'type' => 'email',
-                'label' => __d('crowd', 'E-mail address'),
-                'autocomplete' => 'email',
-            ]]) ?>
-            <?= $this->element('Crowd.crowd/field', ['field' => 'current_password', 'options' => [
-                'type' => 'password',
-                'label' => __d('crowd', 'Current password'),
-                'autocomplete' => 'current-password',
-                'required' => false,
-                'value' => '',
-                'help' => __d('crowd', 'Only needed for a new e-mail address.'),
-            ]]) ?>
-            <?= $this->Form->button(__d('crowd', 'Save'), ['class' => 'btn btn-primary']) ?>
-            <?= $this->Html->link(__d('crowd', 'Change password'), ['action' => 'password'], ['class' => 'btn btn-link']) ?>
-            <?= $this->Form->end() ?>
+            <?= $this->element('Crowd.crowd/profile/account', ['user' => $user]) ?>
         </div>
     </div>
+    <?php if ($hasProfile) : ?>
+        <div class="card mb-4">
+            <div class="card-body">
+                <?= $this->element($details, ['user' => $user]) ?>
+            </div>
+        </div>
+    <?php endif; ?>
+    <?php foreach ($sections ?? [] as $section) : ?>
+        <?= $this->element('Crowd.crowd/profile/section', ['user' => $user, 'section' => $section]) ?>
+    <?php endforeach; ?>
+    <div class="mb-4">
+        <?= $this->Form->button(__d('crowd', 'Save'), ['class' => 'btn btn-primary']) ?>
+        <?= $this->Html->link(
+            __d('crowd', 'Change password'),
+            CrowdPlugin::profileUrl('password'),
+            ['class' => 'btn btn-link'],
+        ) ?>
+    </div>
+    <?= $this->Form->end() ?>
 </div>

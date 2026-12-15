@@ -634,3 +634,27 @@ msgstr "Der Link funktioniert einmal und nur kurze Zeit. Wenn Sie ihn nicht ange
 
 msgid "Sign out"
 msgstr "Abmelden"
+
+msgid "Please choose a picture."
+msgstr "Bitte wählen Sie ein Bild."
+
+msgid "The picture may be at most {0}."
+msgstr "Das Bild darf höchstens {0} groß sein."
+
+msgid "The picture could not be uploaded."
+msgstr "Das Bild konnte nicht hochgeladen werden."
+
+msgid "Please choose a picture of type {0}."
+msgstr "Bitte wählen Sie ein Bild vom Typ {0}."
+
+msgid "Picture"
+msgstr "Bild"
+
+msgid "{0}, at most {1}."
+msgstr "{0}, höchstens {1}."
+
+msgid "Remove the picture"
+msgstr "Bild entfernen"
+
+msgid "About you"
+msgstr "Über Sie"

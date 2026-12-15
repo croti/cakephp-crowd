@@ -10,6 +10,7 @@ use Crowd\Model\Entity\User;
 use Crowd\Permission\Action;
 use Crowd\Permission\Ownership;
 use Crowd\Permission\PermissionChecker;
+use function Cake\Core\h;
 
 /**
  * The signed-in user in templates:
@@ -38,6 +39,72 @@ class UserHelper extends Helper
         $user = $identity?->getOriginalData();
 
         return $user instanceof User ? $user : null;
+    }
+
+    /**
+     * The profile picture of a user (default: the signed-in one), or a
+     * square with the initials when there is none.
+     *
+     *     $this->User->avatar(null, ['size' => 32])
+     *
+     * Options: `size` (pixels, default 40), `class`, `alt` (default empty:
+     * the name is usually right next to it).
+     *
+     * @param \Crowd\Model\Entity\User|null $user User; null: the signed-in one
+     * @param array<string, mixed> $options Options
+     * @return string Empty without a user
+     */
+    public function avatar(?User $user = null, array $options = []): string
+    {
+        $user ??= $this->user();
+        if ($user === null) {
+            return '';
+        }
+        $size = max(8, (int)($options['size'] ?? 40));
+        $class = trim('crowd-avatar ' . (string)($options['class'] ?? ''));
+        $style = sprintf(
+            'width:%1$dpx;height:%1$dpx;border-radius:50%%;flex:none;object-fit:cover;',
+            $size,
+        );
+        $url = $user->avatarUrl();
+        if ($url !== null) {
+            return sprintf(
+                '<img class="%s" src="%s" alt="%s" width="%d" height="%d" style="%s">',
+                h($class),
+                h($url),
+                h((string)($options['alt'] ?? '')),
+                $size,
+                $size,
+                $style,
+            );
+        }
+
+        return sprintf(
+            '<span class="%s" aria-hidden="true" style="%sdisplay:inline-flex;align-items:center;'
+                . 'justify-content:center;font-weight:600;font-size:%dpx;'
+                . 'background:var(--bs-secondary-bg,#e9ecef);color:var(--bs-secondary-color,#495057);">%s</span>',
+            h($class . ' crowd-avatar-initials'),
+            $style,
+            (int)round($size * 0.4),
+            h($this->initials($user->display_name)),
+        );
+    }
+
+    /**
+     * Up to two upper-case initials ("Ann Smith" gives "AS").
+     *
+     * @param string $name Name
+     * @return string
+     */
+    public function initials(string $name): string
+    {
+        $words = preg_split('/[\s@._-]+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $letters = '';
+        foreach (array_slice($words, 0, 2) as $word) {
+            $letters .= mb_strtoupper(mb_substr($word, 0, 1));
+        }
+
+        return $letters !== '' ? $letters : '?';
     }
 
     /**

@@ -37,9 +37,74 @@ All below `Crowd.account.path` (default `/`):
 | `/register/confirm/…` | Link from the confirmation e-mail |
 | `/password/forgot`, `/password/reset/…` | Reset link by e-mail; the answer never tells whether an address exists |
 | `/invitation/…` | Link from an invitation: choose name and password, signed in at once |
-| `/profile`, `/profile/password` | Own name, user name, e-mail (needs the current password), password |
+| `/profile`, `/profile/password` | Own name, user name, e-mail (needs the current password), picture and short text (see [Profile](#profile)), password |
 
 The sign-in pages use Cronyx's `login` layout when Cronyx is loaded, else Crowd's own; the profile pages use the app's layout. Copy a template to `templates/plugin/Crowd/…` in your app to change it.
+
+## Profile
+
+Account data stay in `crowd_users`: e-mail address, password, user name, name, language, status. Everything else about a person is the **profile**, a table of its own with one row per user (`user_id`). Users get it as the association `Profiles` (property `profile`); `find('active')`, and so the signed-in user, contains it.
+
+Crowd's own profile table, `crowd_profiles`, has a **picture** and a **short text**. Pictures are uploaded on the profile page, checked by their content (JPEG, PNG, GIF, WebP; at most 2 MB) and stored under a random name in `webroot/files/crowd/avatars`. A new picture replaces the old file; removing the picture or deleting the user deletes it. No image extension (GD) is needed. Show it anywhere:
+
+```php
+<?= $this->User->avatar() ?>                              // the signed-in user; initials without a picture
+<?= $this->User->avatar($user, ['size' => 32]) ?>
+<?= h($user->avatarUrl()) ?>                              // URL or null
+```
+
+The app takes over in three steps, each on its own:
+
+**1. Its own table.** Any table with a `user_id` column; keep `user_id` and `id` out of the entity's `$_accessible`. Add `$this->addBehavior('Crowd.Avatar')` for pictures (column `avatar`, form fields `avatar_file` and `avatar_remove`).
+
+```php
+'Crowd' => ['profile' => [
+    'table' => 'Profiles',               // App\Model\Table\ProfilesTable; false: no profile at all
+    'element' => 'profile_fields',       // templates/element/profile_fields.php
+]]
+```
+
+The element gets `$user` and names its fields `profile.<column>`: `$this->Form->control('profile.phone')`.
+
+**2. Its own templates.** The form is put together from elements, to override one at a time in `templates/plugin/Crowd/element/crowd/profile/`: `account.php` (name, user name, e-mail), `details.php` (the profile fields), `section.php` (a card for each section, see below). `templates/plugin/Crowd/Profile/index.php` replaces the whole page.
+
+**3. Its own controller.** `/profile`, `/profile/password` and every link Crowd makes to them (Cronyx's user menu, the management header) go to it; it is open to signed-in users like Crowd's.
+
+```php
+'Crowd' => ['profile' => ['controller' => 'Profile']],   // App\Controller\ProfileController; 'Shop.Profile' for a plugin's
+```
+
+```php
+namespace App\Controller;
+
+use Crowd\Controller\ProfileController as CrowdProfileController;
+
+class ProfileController extends CrowdProfileController
+{
+    // index() and password() as in Crowd: e-mail and password checks, log.
+    // Crowd's templates are used as long as templates/Profile/ has none.
+}
+```
+
+Links in your own templates: `CrowdPlugin::profileUrl()`, `CrowdPlugin::profileUrl('password')`.
+
+**Events.** Other plugins and the app add to the profile page without replacing it:
+
+| Event | Data | Use |
+|---|---|---|
+| `Crowd.Profile.sections` | `user`, `sections` | Add `['title' => …, 'element' => 'Plugin.name', 'data' => […]]` to `sections` (`$event->setData('sections', …)`); each becomes a card in the form |
+| `Crowd.Profile.beforeSave` | `user`, `data` | Check the form data; to refuse, set an error on `user` and `$event->setResult(false)` |
+| `Crowd.Profile.afterSave` | `user`, `data` | Save the section's own data; runs in the transaction, `$event->setResult(false)` rolls back |
+
+```php
+EventManager::instance()->on('Crowd.Profile.sections', function (EventInterface $event): void {
+    $sections = $event->getData('sections');
+    $sections[] = ['title' => __('Newsletter'), 'element' => 'newsletter_settings'];
+    $event->setData('sections', $sections);
+});
+```
+
+A public profile page is not part of Crowd yet.
 
 ## Registration and invitations
 
@@ -175,7 +240,7 @@ The matrix then has a second row under each listed action, "… also on records 
 
 Both work without settings when the plugins are loaded:
 
-- **Cronyx**: the user menu shows the signed-in user with their roles and links to the profile, the management pages (if allowed), "Back to my account" during *sign in as*, and sign out; the frontend navbar gets "Sign in" or the user's name. The app's own links (`Cronyx.admin.user.links`) follow; its own `logout` and `navbar.cta` win.
+- **Cronyx**: the user menu shows the signed-in user with their picture and roles and links to the profile, the management pages (if allowed), "Back to my account" during *sign in as*, and sign out; the frontend navbar gets "Sign in" or the user's name. The app's own links (`Cronyx.admin.user.links`) follow; its own `logout` and `navbar.cta` win.
 - **Croute**: menu items the user may not open are hidden: routes, links to pages of the app and entries of data sources and automatic menus. An item's `permissions` field `{"roles": ["editor"]}` limits it to roles.
 
 `'cronyx' => false` or `'croute' => false` switches them off.
@@ -226,6 +291,17 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
     ],
     'tokens' => ['invitation' => '+7 days', 'password_reset' => '+1 hour', 'confirm_email' => '+3 days'],
     'email' => ['profile' => 'default', 'from' => null],
+    'profile' => [
+        'table' => 'Crowd.Profiles',  // your own profile table; false: no profile
+        'element' => 'Crowd.crowd/profile/details', // the profile fields of the form
+        'controller' => null,         // null: Crowd's; 'Profile': App\Controller\ProfileController
+        'avatar' => [
+            'path' => 'files/crowd/avatars', // below webroot/, or absolute (then set 'url')
+            'url' => null,                   // null: derived from 'path'
+            'maxSize' => 2000000,            // bytes
+            'types' => ['jpg', 'png', 'gif', 'webp'],
+        ],
+    ],
     'manage' => [
         'path' => '/admin/crowd',    // any area or none, e.g. '/crowd'; null: /<prefix>/crowd; false: no routes
         'prefix' => 'Manage',        // routing prefix, e.g. 'Admin'
@@ -282,6 +358,7 @@ Then list the fixtures and put a user id into the session:
 protected array $fixtures = [
     'plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers',
     'plugin.Crowd.Permissions', 'plugin.Crowd.Access', 'plugin.Crowd.Log', 'plugin.Crowd.Tokens',
+    'plugin.Crowd.Profiles',
 ];
 
 public function testAdminPage(): void

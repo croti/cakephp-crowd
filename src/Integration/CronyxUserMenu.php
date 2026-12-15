@@ -108,6 +108,7 @@ class CronyxUserMenu implements EventListenerInterface
             'name' => $user->display_name,
             'email' => $user->email,
             'role' => $impersonating ? __d('crowd', 'Signed in as this user') : implode(', ', $roles),
+            'avatar' => $user->avatarUrl(),
         ]);
         if (!$accountRoutes) {
             return;
@@ -123,7 +124,7 @@ class CronyxUserMenu implements EventListenerInterface
         }
         $links[] = [
             'label' => __d('crowd', 'Your profile'),
-            'url' => $this->url('Profile', 'index'),
+            'url' => CrowdPlugin::profileUrl(),
             'icon' => 'person',
         ];
         if (CrowdPlugin::path() !== null) {
@@ -147,7 +148,7 @@ class CronyxUserMenu implements EventListenerInterface
         if ($this->original['cta'] === null) {
             Configure::write('Cronyx.navbar.cta', [
                 'label' => $user->display_name,
-                'url' => $this->url('Profile', 'index'),
+                'url' => CrowdPlugin::profileUrl(),
             ]);
         }
     }

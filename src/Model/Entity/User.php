@@ -6,7 +6,9 @@ namespace Crowd\Model\Entity;
 use ArrayAccess;
 use Authentication\IdentityInterface;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
+use Cake\Datasource\EntityInterface;
 use Cake\ORM\Entity;
+use Crowd\Model\Behavior\AvatarBehavior;
 
 /**
  * A user. Setting `password` stores its hash.
@@ -24,6 +26,7 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
  * @property array<\Crowd\Model\Entity\Role> $roles
+ * @property \Cake\Datasource\EntityInterface|null $profile With Crowd.profile.table, when contained
  * @property-read string $display_name Name, else user name, else e-mail address
  */
 class User extends Entity implements IdentityInterface
@@ -51,6 +54,20 @@ class User extends Entity implements IdentityInterface
     protected array $_hidden = [
         'password',
     ];
+
+    /**
+     * URL of the profile picture, or null (no profile or picture, or the
+     * profile not loaded).
+     *
+     * @return string|null
+     */
+    public function avatarUrl(): ?string
+    {
+        $profile = $this->profile ?? null;
+        $file = $profile instanceof EntityInterface ? $profile->get('avatar') : null;
+
+        return is_string($file) ? AvatarBehavior::url($file) : null;
+    }
 
     /**
      * Whether failed sign-ins locked the account for now.

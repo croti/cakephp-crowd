@@ -8,6 +8,7 @@ use Cake\TestSuite\TestCase;
 use Crowd\Test\Fixture\AccessFixture;
 use Crowd\Test\Fixture\LogFixture;
 use Crowd\Test\Fixture\PermissionsFixture;
+use Crowd\Test\Fixture\ProfilesFixture;
 use Crowd\Test\Fixture\RolesFixture;
 use Crowd\Test\Fixture\RolesUsersFixture;
 use Crowd\Test\Fixture\TokensFixture;
@@ -30,6 +31,7 @@ class FixturesTest extends TestCase
             'Access' => [AccessFixture::class, 'crowd_access'],
             'Log' => [LogFixture::class, 'crowd_log'],
             'Permissions' => [PermissionsFixture::class, 'crowd_permissions'],
+            'Profiles' => [ProfilesFixture::class, 'crowd_profiles'],
             'Roles' => [RolesFixture::class, 'crowd_roles'],
             'RolesUsers' => [RolesUsersFixture::class, 'crowd_roles_users'],
             'Tokens' => [TokensFixture::class, 'crowd_tokens'],

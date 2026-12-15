@@ -952,3 +952,27 @@ msgstr ""
 msgid "Sign out"
 msgstr ""
 
+
+msgid "Please choose a picture."
+msgstr ""
+
+msgid "The picture may be at most {0}."
+msgstr ""
+
+msgid "The picture could not be uploaded."
+msgstr ""
+
+msgid "Please choose a picture of type {0}."
+msgstr ""
+
+msgid "Picture"
+msgstr ""
+
+msgid "{0}, at most {1}."
+msgstr ""
+
+msgid "Remove the picture"
+msgstr ""
+
+msgid "About you"
+msgstr ""

@@ -34,7 +34,7 @@ $me = $this->get('crowdMe');
                 <div class="d-flex align-items-center gap-3">
                     <?= $this->Html->link(
                         $me->display_name,
-                        ['plugin' => 'Crowd', 'prefix' => false, 'controller' => 'Profile', 'action' => 'index'],
+                        \Crowd\CrowdPlugin::profileUrl(),
                         ['class' => 'link-body-emphasis text-decoration-none'],
                     ) ?>
                     <?= $this->Html->link(

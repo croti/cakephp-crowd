@@ -30,6 +30,7 @@ use Crowd\Command\RoleCommand;
 use Crowd\Install\AppConfigFile;
 use Crowd\Integration\CronyxUserMenu;
 use Crowd\Integration\CrouteVisibilityChecker;
+use function Cake\Core\pluginSplit;
 
 /**
  * Crowd user management plugin.
@@ -102,6 +103,48 @@ class CrowdPlugin extends BasePlugin
     public static function url(array $url): array
     {
         return ['prefix' => static::prefix(), 'plugin' => 'Crowd'] + $url;
+    }
+
+    /**
+     * Table class of the profiles (`Crowd.profile.table`), or null for none.
+     *
+     * @return string|null
+     */
+    public static function profileTable(): ?string
+    {
+        $table = Configure::read('Crowd.profile.table');
+
+        return is_string($table) && $table !== '' ? $table : null;
+    }
+
+    /**
+     * Controller of the profile pages (`Crowd.profile.controller`) as
+     * plugin (null for the app) and name.
+     *
+     * @return array{0: string|null, 1: string}
+     */
+    public static function profileController(): array
+    {
+        $controller = Configure::read('Crowd.profile.controller');
+        if (!is_string($controller) || trim($controller) === '') {
+            return ['Crowd', 'Profile'];
+        }
+
+        return pluginSplit(trim($controller));
+    }
+
+    /**
+     * URL array of a profile page (index, password), for links from
+     * anywhere; follows `Crowd.profile.controller`.
+     *
+     * @param string $action Action
+     * @return array<string, mixed>
+     */
+    public static function profileUrl(string $action = 'index'): array
+    {
+        [$plugin, $controller] = static::profileController();
+
+        return ['plugin' => $plugin, 'prefix' => false, 'controller' => $controller, 'action' => $action];
     }
 
     /**
@@ -228,9 +271,17 @@ class CrowdPlugin extends BasePlugin
                     ->setPass(['token']);
                 $routes->connect('/invitation/{token}', ['controller' => 'Account', 'action' => 'accept'])
                     ->setPass(['token']);
-                $routes->connect('/profile', ['controller' => 'Profile', 'action' => 'index']);
-                $routes->connect('/profile/password', ['controller' => 'Profile', 'action' => 'password']);
                 $routes->connect('/impersonation/stop', ['controller' => 'Profile', 'action' => 'stopImpersonating']);
+            });
+            [$plugin, $controller] = static::profileController();
+            $routes->scope('/' . trim($path, '/'), function (RouteBuilder $routes) use ($plugin, $controller): void {
+                $routes->setRouteClass(DashedRoute::class);
+                $defaults = ['plugin' => $plugin, 'controller' => $controller];
+                if ($plugin === null) {
+                    unset($defaults['plugin']);
+                }
+                $routes->connect('/profile', $defaults + ['action' => 'index']);
+                $routes->connect('/profile/password', $defaults + ['action' => 'password']);
             });
         }
 
@@ -305,6 +356,18 @@ class CrowdPlugin extends BasePlugin
         $defaults = require dirname(__DIR__) . DS . 'config' . DS . 'crowd.php';
         $defaults = static::merge($defaults, AppConfigFile::read());
         Configure::write('Crowd', static::merge($defaults, (array)Configure::read('Crowd', [])));
+
+        // The app's own profile controller is open to signed-in users, like
+        // Crowd's (a default of the matrix).
+        [$plugin, $controller] = static::profileController();
+        if ($plugin !== 'Crowd' || $controller !== 'Profile') {
+            $pattern = ($plugin !== null ? $plugin . '.' : '') . $controller . '::*';
+            $signedIn = (array)Configure::read('Crowd.access.signedIn', []);
+            if (!in_array($pattern, $signedIn, true)) {
+                $signedIn[] = $pattern;
+                Configure::write('Crowd.access.signedIn', $signedIn);
+            }
+        }
     }
 
     /**

@@ -9,6 +9,7 @@ use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
+use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\User;
 use Crowd\Validation\PasswordRules;
 use function Cake\I18n\__d;
@@ -17,6 +18,7 @@ use function Cake\I18n\__d;
  * Users.
  *
  * @property \Cake\ORM\Association\BelongsToMany<\Crowd\Model\Table\RolesTable> $Roles
+ * @property \Cake\ORM\Association\HasOne<\Cake\ORM\Table> $Profiles Only with Crowd.profile.table
  * @method \Crowd\Model\Entity\User newEmptyEntity()
  * @method \Crowd\Model\Entity\User get(mixed $primaryKey, array<string, mixed>|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
  * @method \Crowd\Model\Entity\User patchEntity(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $data, array<string, mixed> $options = [])
@@ -44,6 +46,17 @@ class UsersTable extends Table
             'targetForeignKey' => 'role_id',
             'sort' => ['Roles.name' => 'ASC'],
         ]);
+
+        $profiles = CrowdPlugin::profileTable();
+        if ($profiles !== null) {
+            $this->hasOne('Profiles', [
+                'className' => $profiles,
+                'foreignKey' => 'user_id',
+                'dependent' => true,
+                // Deleting a profile deletes its picture too.
+                'cascadeCallbacks' => true,
+            ]);
+        }
     }
 
     /**
@@ -204,7 +217,7 @@ class UsersTable extends Table
     }
 
     /**
-     * Users that may sign in, with their roles.
+     * Users that may sign in, with their roles (and profile).
      *
      * @param \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User> $query Query
      * @return \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User>
@@ -213,7 +226,22 @@ class UsersTable extends Table
     {
         return $query
             ->where([$this->aliasField('status') => User::STATUS_ACTIVE])
-            ->contain(['Roles']);
+            ->contain($this->withProfile(['Roles']));
+    }
+
+    /**
+     * Associations to contain, plus the profile when there is one.
+     *
+     * @param list<string> $contain Other associations
+     * @return list<string>
+     */
+    public function withProfile(array $contain = []): array
+    {
+        if ($this->hasAssociation('Profiles')) {
+            $contain[] = 'Profiles';
+        }
+
+        return $contain;
     }
 
     /**
