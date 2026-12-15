@@ -7,7 +7,7 @@ use Cake\TestSuite\Fixture\TestFixture;
 
 class AccessFixture extends TestFixture
 {
-    public string $table = 'crowd_access';
+    public string $tableAlias = 'Crowd.Access';
 
     public array $records = [];
 }

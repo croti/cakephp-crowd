@@ -7,7 +7,7 @@ use Cake\TestSuite\Fixture\TestFixture;
 
 class TokensFixture extends TestFixture
 {
-    public string $table = 'crowd_tokens';
+    public string $tableAlias = 'Crowd.Tokens';
 
     public array $records = [];
 }

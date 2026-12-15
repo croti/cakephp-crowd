@@ -7,7 +7,7 @@ use Cake\TestSuite\Fixture\TestFixture;
 
 class PermissionsFixture extends TestFixture
 {
-    public string $table = 'crowd_permissions';
+    public string $tableAlias = 'Crowd.Permissions';
 
     public array $records = [];
 }

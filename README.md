@@ -264,6 +264,36 @@ All texts of the plugin, e-mails included, are in English and run through `__d('
 
 To translate into another language, translate a copy of `resources/locales/crowd.pot` and save it as `resources/locales/<locale>/crowd.po` in your app. A file there takes precedence over the plugin's own, so the same way replaces the German texts.
 
+## Testing your app
+
+Crowd ships fixtures for its tables, so your own integration tests can sign people in. Build the tables with the plugin's migrations in `tests/bootstrap.php`:
+
+```php
+(new Migrator())->runMany([[], ['plugin' => 'Crowd']]);
+```
+
+Then list the fixtures and put a user id into the session:
+
+```php
+protected array $fixtures = [
+    'plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers',
+    'plugin.Crowd.Permissions', 'plugin.Crowd.Access', 'plugin.Crowd.Log', 'plugin.Crowd.Tokens',
+];
+
+public function testAdminPage(): void
+{
+    $users = $this->getTableLocator()->get('Crowd.Users');
+    $user = $users->newEntity(['email' => 'ann@example.com', 'password' => 'secret123']);
+    $user->roles = [$users->Roles->superRole()];
+    $this->session(['Auth' => $users->saveOrFail($user)->id]);
+
+    $this->get('/admin/posts');
+    $this->assertResponseOk();
+}
+```
+
+For a role with some rights, save it and call `$this->getTableLocator()->get('Crowd.Permissions')->allow($role->id, 'Admin/Posts', '*')`. The fixtures use the plugin's table classes, so they also work in apps that turn off fallback table classes (the CakePHP 5 default).
+
 ## Development
 
 ```bash

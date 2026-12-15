@@ -7,7 +7,7 @@ use Cake\TestSuite\Fixture\TestFixture;
 
 class LogFixture extends TestFixture
 {
-    public string $table = 'crowd_log';
+    public string $tableAlias = 'Crowd.Log';
 
     public array $records = [];
 }

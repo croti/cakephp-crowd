@@ -7,7 +7,7 @@ use Cake\TestSuite\Fixture\TestFixture;
 
 class RolesFixture extends TestFixture
 {
-    public string $table = 'crowd_roles';
+    public string $tableAlias = 'Crowd.Roles';
 
     public array $records = [];
 }
