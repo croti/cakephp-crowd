@@ -1,0 +1,123 @@
+<?php
+declare(strict_types=1);
+
+namespace Crowd\Model\Table;
+
+use Cake\Core\Configure;
+use Cake\I18n\DateTime;
+use Cake\ORM\Query\SelectQuery;
+use Cake\ORM\RulesChecker;
+use Cake\ORM\Table;
+use Cake\Validation\Validator;
+use Crowd\Model\Entity\User;
+use function Cake\I18n\__d;
+
+/**
+ * Users.
+ *
+ * @property \Cake\ORM\Association\BelongsToMany<\Crowd\Model\Table\RolesTable> $Roles
+ * @method \Crowd\Model\Entity\User newEmptyEntity()
+ * @method \Crowd\Model\Entity\User newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
+ * @method \Crowd\Model\Entity\User saveOrFail(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $options = [])
+ */
+class UsersTable extends Table
+{
+    /**
+     * @param array<string, mixed> $config Config
+     * @return void
+     */
+    public function initialize(array $config): void
+    {
+        parent::initialize($config);
+        $this->setTable('crowd_users');
+        $this->setEntityClass(User::class);
+        $this->setDisplayField('email');
+        $this->addBehavior('Timestamp');
+
+        $this->belongsToMany('Roles', [
+            'className' => 'Crowd.Roles',
+            'joinTable' => 'crowd_roles_users',
+            'foreignKey' => 'user_id',
+            'targetForeignKey' => 'role_id',
+            'sort' => ['Roles.name' => 'ASC'],
+        ]);
+    }
+
+    /**
+     * @param \Cake\Validation\Validator $validator Validator
+     * @return \Cake\Validation\Validator
+     */
+    public function validationDefault(Validator $validator): Validator
+    {
+        $minLength = (int)Configure::read('Crowd.password.minLength', 8);
+
+        return $validator
+            ->requirePresence('email', 'create')
+            ->email('email', false, __d('crowd', 'Please enter a valid e-mail address.'))
+            ->maxLength('email', 255)
+            ->allowEmptyString('username')
+            ->maxLength('username', 100)
+            ->regex(
+                'username',
+                '/^[\p{L}\p{N}._-]+$/u',
+                __d('crowd', 'Use letters, digits, dots, dashes and underscores only.'),
+            )
+            ->add('username', 'notEmail', [
+                'rule' => fn($value): bool => !str_contains((string)$value, '@'),
+                'message' => __d('crowd', 'The user name must not contain "@".'),
+            ])
+            ->allowEmptyString('password', null, 'update')
+            ->requirePresence('password', 'create')
+            ->notEmptyString('password', __d('crowd', 'Please enter a password.'), 'create')
+            ->add('password', 'minLength', [
+                // The plain password, before the entity hashes it.
+                'rule' => ['minLength', $minLength],
+                'message' => __d('crowd', 'The password needs at least {0} characters.', $minLength),
+            ])
+            ->allowEmptyString('name')
+            ->maxLength('name', 255)
+            ->inList('status', [User::STATUS_ACTIVE, User::STATUS_BLOCKED, User::STATUS_PENDING]);
+    }
+
+    /**
+     * @param \Cake\ORM\RulesChecker $rules Rules
+     * @return \Cake\ORM\RulesChecker
+     */
+    public function buildRules(RulesChecker $rules): RulesChecker
+    {
+        $rules->add($rules->isUnique(['email'], __d('crowd', 'This e-mail address is already in use.')));
+        $rules->add($rules->isUnique(
+            ['username'],
+            ['allowMultipleNulls' => true, 'message' => __d('crowd', 'This user name is already taken.')],
+        ));
+
+        return $rules;
+    }
+
+    /**
+     * Users that may sign in, with their roles.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User> $query Query
+     * @return \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User>
+     */
+    public function findActive(SelectQuery $query): SelectQuery
+    {
+        return $query
+            ->where([$this->aliasField('status') => User::STATUS_ACTIVE])
+            ->contain(['Roles']);
+    }
+
+    /**
+     * Note a successful sign-in.
+     *
+     * @param \Crowd\Model\Entity\User $user User
+     * @return void
+     */
+    public function recordLogin(User $user): void
+    {
+        $this->updateAll(
+            ['last_login' => new DateTime(), 'failed_logins' => 0],
+            ['id' => $user->id],
+        );
+    }
+}

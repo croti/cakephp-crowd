@@ -1,0 +1,113 @@
+<?php
+declare(strict_types=1);
+
+namespace Crowd\Model\Entity;
+
+use ArrayAccess;
+use Authentication\IdentityInterface;
+use Authentication\PasswordHasher\DefaultPasswordHasher;
+use Cake\ORM\Entity;
+
+/**
+ * A user. Setting `password` stores its hash.
+ *
+ * @property int $id
+ * @property string $email
+ * @property string|null $username
+ * @property string|null $password
+ * @property string|null $name
+ * @property string $status
+ * @property string|null $locale
+ * @property \Cake\I18n\DateTime|null $last_login
+ * @property int $failed_logins
+ * @property \Cake\I18n\DateTime|null $created
+ * @property \Cake\I18n\DateTime|null $modified
+ * @property array<\Crowd\Model\Entity\Role> $roles
+ */
+class User extends Entity implements IdentityInterface
+{
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_BLOCKED = 'blocked';
+    public const STATUS_PENDING = 'pending';
+
+    /**
+     * Status and roles are set by the management, not by forms of the user.
+     *
+     * @var array<string, bool>
+     */
+    protected array $_accessible = [
+        'email' => true,
+        'username' => true,
+        'password' => true,
+        'name' => true,
+        'locale' => true,
+    ];
+
+    /**
+     * @var array<string>
+     */
+    protected array $_hidden = [
+        'password',
+    ];
+
+    /**
+     * @param string|null $password Plain password
+     * @return string|null
+     */
+    protected function _setPassword(?string $password): ?string
+    {
+        if ($password === null || $password === '') {
+            return null;
+        }
+
+        return (new DefaultPasswordHasher())->hash($password);
+    }
+
+    /**
+     * Name to show: the name, else the user name, else the e-mail address.
+     *
+     * @return string
+     */
+    protected function _getDisplayName(): string
+    {
+        foreach ([$this->name ?? null, $this->username ?? null] as $value) {
+            if (is_string($value) && $value !== '') {
+                return $value;
+            }
+        }
+
+        return (string)($this->email ?? '');
+    }
+
+    /**
+     * Whether one of the user's roles may do everything.
+     *
+     * @return bool
+     */
+    public function isSuper(): bool
+    {
+        foreach ($this->roles ?? [] as $role) {
+            if ($role->is_super) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return array<mixed>|string|int|null
+     */
+    public function getIdentifier(): array|string|int|null
+    {
+        return $this->id;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function getOriginalData(): ArrayAccess|array
+    {
+        return $this;
+    }
+}
