@@ -91,9 +91,14 @@ return [
     // the Cronyx plugin is loaded, otherwise Crowd's own simple ones.
     'layouts' => [
         'account' => null,
-        // Profile pages; null keeps the app's default layout.
+        // Profile pages. null: the app's default layout with Cronyx, else
+        // Crowd's own (the one of the management pages); 'default': always
+        // the app's.
         'profile' => null,
         'manage' => null,
+        // Text of the home link in Crowd's own layouts, e.g. the app's name;
+        // null: "Home".
+        'brand' => null,
     ],
 
     // Authentication. Crowd adds the middleware itself; set to false when

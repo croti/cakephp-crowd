@@ -658,3 +658,6 @@ msgstr "Bild entfernen"
 
 msgid "About you"
 msgstr "Über Sie"
+
+msgid "Home"
+msgstr "Startseite"

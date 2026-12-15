@@ -39,7 +39,7 @@ All below `Crowd.account.path` (default `/`):
 | `/invitation/…` | Link from an invitation: choose name and password, signed in at once |
 | `/profile`, `/profile/password` | Own name, user name, e-mail (needs the current password), picture and short text (see [Profile](#profile)), password |
 
-The sign-in pages use Cronyx's `login` layout when Cronyx is loaded, else Crowd's own; the profile pages use the app's layout. Copy a template to `templates/plugin/Crowd/…` in your app to change it.
+The sign-in pages use Cronyx's `login` layout when Cronyx is loaded, else Crowd's own. The profile pages use the app's layout with Cronyx; without it they use Crowd's own, the one of the management pages, so that both look alike (`Crowd.layouts.profile` = `'default'` gives the app's). Copy a template to `templates/plugin/Crowd/…` in your app to change it.
 
 ## Profile
 
@@ -309,8 +309,9 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
     ],
     'layouts' => [
         'account' => null,           // null: Cronyx's `login` layout if Cronyx is loaded, else Crowd's own
-        'profile' => null,           // null: the app's default layout
+        'profile' => null,           // null: the app's default layout with Cronyx, else Crowd's own; 'default': the app's
         'manage' => null,
+        'brand' => null,             // home link in Crowd's own layouts, e.g. the app's name; null: "Home"
     ],
     'middleware' => true,            // false if your app sets up cakephp/authentication itself
     'authorization' => true,         // false: sign-in only, no permission checks

@@ -417,6 +417,24 @@ class CrowdPlugin extends BasePlugin
     }
 
     /**
+     * Layout of the profile pages: the configured one
+     * (`Crowd.layouts.profile`; 'default' is the app's), else the app's
+     * when Cronyx is loaded (null), else Crowd's own, the one of the
+     * management pages.
+     *
+     * @return string|null Null: the app's default layout
+     */
+    public static function profileLayout(): ?string
+    {
+        $layout = Configure::read('Crowd.layouts.profile');
+        if (is_string($layout) && $layout !== '') {
+            return $layout;
+        }
+
+        return Plugin::isLoaded('Cronyx') ? null : 'Crowd.manage';
+    }
+
+    /**
      * Whether people may register themselves.
      *
      * @return bool

@@ -341,6 +341,28 @@ class ProfileDetailsTest extends TestCase
         $this->assertSame('Ann', $this->users()->get($this->user->id)->name);
     }
 
+    public function testLayout(): void
+    {
+        $this->signIn();
+
+        // Without Cronyx: Crowd's own, like the management pages.
+        $this->get('/profile');
+        $this->assertResponseContains('<a href="/" class="navbar-brand">Home</a>');
+        $this->assertResponseContains('<a href="/profile" class="link-body-emphasis text-decoration-none">ann@example.com</a>');
+        $this->assertResponseContains('bootstrap.min.css');
+
+        Configure::write('Crowd.layouts.brand', 'My shop');
+        $this->get('/profile');
+        $this->assertResponseContains('<a href="/" class="navbar-brand">My shop</a>');
+
+        // The app's layout.
+        Configure::write('Crowd.layouts.profile', 'default');
+        $this->get('/profile');
+        $this->assertResponseNotContains('navbar-brand');
+        $this->assertResponseContains('<title>Your profile</title>');
+        $this->assertSame('default', CrowdPlugin::profileLayout());
+    }
+
     public function testPluginController(): void
     {
         Configure::write('Crowd.profile.controller', 'Shop.Profile');

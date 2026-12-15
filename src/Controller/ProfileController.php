@@ -37,8 +37,8 @@ class ProfileController extends AppController
     }
 
     /**
-     * The configured layout; Crowd's templates for a subclass in the app
-     * that has none of its own.
+     * The layout (see `CrowdPlugin::profileLayout()`); Crowd's templates
+     * for a subclass in the app that has none of its own.
      *
      * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event Event
      * @return void
@@ -46,10 +46,13 @@ class ProfileController extends AppController
     public function beforeRender(EventInterface $event): void
     {
         parent::beforeRender($event);
-        $layout = Configure::read('Crowd.layouts.profile');
-        if (is_string($layout) && $layout !== '') {
+        $layout = CrowdPlugin::profileLayout();
+        if ($layout !== null) {
             $this->viewBuilder()->setLayout($layout);
         }
+        // For the header of Crowd's own layout.
+        $me = $this->Authentication->getIdentity()?->getOriginalData();
+        $this->set('crowdMe', $me instanceof User ? $me : null);
         $this->useCrowdTemplates();
     }
 

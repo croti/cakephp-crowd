@@ -1,7 +1,7 @@
 <?php
 /**
- * Crowd's own layout for the management pages. Used when Cronyx is not
- * loaded and `Crowd.layouts.manage` is not set.
+ * Crowd's own layout for the management and profile pages. Used when
+ * Cronyx is not loaded and `Crowd.layouts.manage` / `.profile` are not set.
  *
  * @var \Cake\View\View $this
  */
@@ -12,6 +12,8 @@ use function Cake\I18n\__d;
 
 $bootstrap = Configure::read('Crowd.bootstrapCss');
 $me = $this->get('crowdMe');
+$brand = Configure::read('Crowd.layouts.brand');
+$brand = is_string($brand) && $brand !== '' ? $brand : __d('crowd', 'Home');
 ?>
 <!DOCTYPE html>
 <html lang="<?= h(str_replace('_', '-', I18n::getLocale())) ?>">
@@ -29,7 +31,7 @@ $me = $this->get('crowdMe');
 <body class="bg-body-tertiary">
     <nav class="navbar bg-body border-bottom mb-4">
         <div class="container">
-            <?= $this->Html->link('/', '/', ['class' => 'navbar-brand']) ?>
+            <?= $this->Html->link($brand, '/', ['class' => 'navbar-brand']) ?>
             <?php if ($me) : ?>
                 <div class="d-flex align-items-center gap-3">
                     <?= $this->Html->link(
