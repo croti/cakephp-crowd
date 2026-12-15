@@ -266,7 +266,7 @@ To translate into another language, translate a copy of `resources/locales/crowd
 
 ## Testing your app
 
-Crowd ships fixtures for its tables, so your own integration tests can sign people in. Build the tables with the plugin's migrations in `tests/bootstrap.php`:
+Crowd ships fixtures for its tables (`tests/Fixture`, part of the Composer package and autoloaded), so your own integration tests can sign people in. Build the tables with the plugin's migrations in `tests/bootstrap.php`:
 
 ```php
 (new Migrator())->runMany([[], ['plugin' => 'Crowd']]);

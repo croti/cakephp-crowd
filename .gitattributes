@@ -12,7 +12,10 @@
 
 # Keep development files out of the Composer package
 /.github export-ignore
-/tests export-ignore
+# tests/Fixture ships with the package: apps use the fixtures in their tests
+/tests/TestCase export-ignore
+/tests/TestApp export-ignore
+/tests/bootstrap.php export-ignore
 /.gitattributes export-ignore
 /.gitignore export-ignore
 /phpunit.xml.dist export-ignore

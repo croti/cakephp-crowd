@@ -43,7 +43,8 @@
     ],
     "autoload": {
         "psr-4": {
-            "Crowd\\": "src/"
+            "Crowd\\": "src/",
+            "Crowd\\Test\\Fixture\\": "tests/Fixture/"
         }
     },
     "autoload-dev": {
