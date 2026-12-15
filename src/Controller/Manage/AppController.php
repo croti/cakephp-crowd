@@ -27,6 +27,8 @@ class AppController extends BaseController
     public function initialize(): void
     {
         parent::initialize();
+        // The templates live in Manage/ whatever the routing prefix.
+        $this->viewBuilder()->setTemplatePath('Manage/' . $this->getName());
         $this->paginate['limit'] = (int)Configure::read('Crowd.manage.limit', 25);
     }
 

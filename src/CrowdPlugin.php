@@ -17,6 +17,7 @@ use Cake\Http\Middleware\EncryptedCookieMiddleware;
 use Cake\Http\MiddlewareQueue;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
+use Cake\Utility\Inflector;
 use Cake\Utility\Security;
 use Crowd\Auth\CrowdAuthenticationProvider;
 use Crowd\Auth\CrowdAuthorizationProvider;
@@ -39,12 +40,132 @@ class CrowdPlugin extends BasePlugin
     protected bool $servicesEnabled = false;
 
     /**
+     * Whether the controller alias autoloader is registered.
+     *
+     * @var bool
+     */
+    protected static bool $aliasing = false;
+
+    /**
+     * Routing prefix of the manage pages: `Crowd.manage.prefix`, by default
+     * `Manage`; e.g. "Admin", nested "Admin/Users". Each segment is
+     * camelized ("admin" becomes "Admin"). Empty: `Manage`.
+     *
+     * @return string
+     */
+    public static function prefix(): string
+    {
+        $prefix = Configure::read('Crowd.manage.prefix');
+        $prefix = is_string($prefix) ? trim($prefix, '/ ') : '';
+        if ($prefix === '') {
+            return 'Manage';
+        }
+
+        return implode('/', array_map(
+            fn(string $part): string => Inflector::camelize(Inflector::underscore(trim($part))),
+            explode('/', $prefix),
+        ));
+    }
+
+    /**
+     * URL path of the manage pages: `Crowd.manage.path`, by default
+     * /admin/crowd; null: /<prefix>/crowd; false or empty: no routes.
+     *
+     * @return string|null
+     */
+    public static function path(): ?string
+    {
+        $path = Configure::read('Crowd.manage.path');
+        if ($path === null) {
+            $path = implode('/', array_map(
+                [Inflector::class, 'dasherize'],
+                explode('/', static::prefix()),
+            )) . '/crowd';
+        }
+        if (!is_string($path) || trim($path, '/') === '') {
+            return null;
+        }
+
+        return '/' . trim($path, '/');
+    }
+
+    /**
+     * URL array of a manage page with the configured prefix, for
+     * links from outside those pages (inside them prefix and plugin are
+     * inherited).
+     *
+     * @param array<array-key, mixed> $url Controller, action, pass …
+     * @return array<array-key, mixed>
+     */
+    public static function url(array $url): array
+    {
+        return ['prefix' => static::prefix(), 'plugin' => 'Crowd'] + $url;
+    }
+
+    /**
+     * Autoloader for the controllers under another prefix. They exist once,
+     * in `Crowd\Controller\Manage`; for the prefix Admin CakePHP looks
+     * for `Crowd\Controller\Admin\…Controller`, which this autoloader
+     * answers with an alias of the real class (only for the prefix
+     * configured at that moment).
+     *
+     * @return void
+     */
+    public static function aliasControllers(): void
+    {
+        if (static::$aliasing) {
+            return;
+        }
+        static::$aliasing = true;
+        spl_autoload_register(function (string $class): void {
+            $prefix = static::prefix();
+            if ($prefix === 'Manage') {
+                return;
+            }
+            $namespace = 'Crowd\\Controller\\' . str_replace('/', '\\', $prefix) . '\\';
+            if (!str_starts_with($class, $namespace)) {
+                return;
+            }
+            $name = substr($class, strlen($namespace));
+            $isController = $name !== '' && !str_contains($name, '\\') && str_ends_with($name, 'Controller');
+            if ($isController && class_exists('Crowd\\Controller\\Manage\\' . $name)) {
+                class_alias('Crowd\\Controller\\Manage\\' . $name, $class);
+            }
+        });
+    }
+
+    /**
+     * Tell the controller scanners of Crowd (permission matrix) and Croute
+     * (route picker, automatic menus) that the controllers in Manage answer
+     * to the configured prefix: `<Plugin>.discovery.prefixes`.
+     *
+     * @return void
+     */
+    public static function announcePrefix(): void
+    {
+        $prefix = static::prefix();
+        foreach (['Crowd', 'Croute'] as $scanner) {
+            if (!Plugin::isLoaded($scanner)) {
+                continue;
+            }
+            $key = $scanner . '.discovery.prefixes.Crowd.Manage';
+            if ($prefix === 'Manage') {
+                Configure::delete($key);
+            } else {
+                Configure::write($key, $prefix);
+            }
+        }
+    }
+
+    /**
      * @param \Cake\Core\PluginApplicationInterface $app The host application
      * @return void
      */
     public function bootstrap(PluginApplicationInterface $app): void
     {
         static::loadConfig();
+        static::aliasControllers();
+        static::announcePrefix();
 
         if (Configure::read('Crowd.cache') === '_crowd_' && !Cache::getConfig('_crowd_')) {
             Cache::setConfig('_crowd_', [
@@ -83,8 +204,8 @@ class CrowdPlugin extends BasePlugin
     /**
      * Account pages at `Crowd.account.path`: /login, /logout, /register,
      * /password/forgot, /password/reset/…, /invitation/…, /profile.
-     * Management pages at `Crowd.manage.path`: /users, /roles,
-     * /permissions, /log.
+     * Management pages at `Crowd.manage.path` with the prefix
+     * `Crowd.manage.prefix`: /users, /roles, /permissions, /log.
      *
      * @param \Cake\Routing\RouteBuilder $routes Route builder
      * @return void
@@ -111,11 +232,12 @@ class CrowdPlugin extends BasePlugin
             });
         }
 
-        $manage = Configure::read('Crowd.manage.path');
-        if (is_string($manage)) {
+        $manage = static::path();
+        if ($manage !== null) {
+            static::aliasControllers();
             $routes->scope(
-                '/' . trim($manage, '/'),
-                ['plugin' => 'Crowd', 'prefix' => 'Manage'],
+                $manage,
+                ['plugin' => 'Crowd', 'prefix' => static::prefix()],
                 function (RouteBuilder $routes): void {
                     $routes->setRouteClass(DashedRoute::class);
                     $routes->connect('/', ['controller' => 'Users', 'action' => 'index']);

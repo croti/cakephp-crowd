@@ -114,7 +114,7 @@ class ActionScanner
             if ($reflection->isAbstract() || !$reflection->isSubclassOf(Controller::class)) {
                 continue;
             }
-            $prefix = $segments ? implode('/', $segments) : null;
+            $prefix = static::routingPrefix($plugin, $segments ? implode('/', $segments) : null);
             $own = Ownership::attribute($class);
             foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
                 if ($this->isAction($method)) {
@@ -128,6 +128,25 @@ class ActionScanner
         }
 
         return $actions;
+    }
+
+    /**
+     * The routing prefix of a controller folder: as named, unless
+     * `Crowd.discovery.prefixes` maps it (plugin => [folder => prefix]).
+     *
+     * @param string|null $plugin Plugin, null for the app
+     * @param string|null $folder Folder below Controller, e.g. 'Manage'
+     * @return string|null
+     */
+    public static function routingPrefix(?string $plugin, ?string $folder): ?string
+    {
+        if ($plugin === null || $folder === null) {
+            return $folder;
+        }
+        $prefix = Configure::read('Crowd.discovery.prefixes.' . $plugin);
+        $prefix = is_array($prefix) ? ($prefix[$folder] ?? null) : null;
+
+        return is_string($prefix) && trim($prefix, '/') !== '' ? trim($prefix, '/') : $folder;
     }
 
     /**

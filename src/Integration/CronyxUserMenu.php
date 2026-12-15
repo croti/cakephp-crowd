@@ -10,6 +10,7 @@ use Cake\Event\EventListenerInterface;
 use Cake\Event\EventManager;
 use Closure;
 use Crowd\Auth\CrowdAuthenticationProvider;
+use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\User;
 use Crowd\Permission\Action;
 use Crowd\Permission\PermissionChecker;
@@ -125,12 +126,12 @@ class CronyxUserMenu implements EventListenerInterface
             'url' => $this->url('Profile', 'index'),
             'icon' => 'person',
         ];
-        if (is_string(Configure::read('Crowd.manage.path'))) {
-            $manage = new Action('Crowd', 'Manage', 'Users', 'index');
+        if (CrowdPlugin::path() !== null) {
+            $manage = new Action('Crowd', CrowdPlugin::prefix(), 'Users', 'index');
             if ((new PermissionChecker())->allows($user, $manage)) {
                 $links[] = [
                     'label' => __d('crowd', 'Users and permissions'),
-                    'url' => ['plugin' => 'Crowd', 'prefix' => 'Manage', 'controller' => 'Users', 'action' => 'index'],
+                    'url' => CrowdPlugin::url(['controller' => 'Users', 'action' => 'index']),
                     'icon' => 'people',
                 ];
             }

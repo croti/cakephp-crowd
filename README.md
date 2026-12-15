@@ -106,7 +106,7 @@ The first two columns of the matrix are **Guests**, visitors who are not signed 
 
 To lock a page for guests but keep it for everybody signed in, untick it under Guests and tick it under Signed-in users.
 
-Crowd reads the actions from your controllers (app and plugins, except those in `Crowd.discovery.exclude`), so new actions show up without a sync step. A permission `Resource::*` covers all actions of a controller. Permissions are cached in the `_crowd_` cache config and cleared whenever they change.
+Crowd reads the actions from your controllers (app and plugins, except those in `Crowd.discovery.exclude`), so new actions show up without a sync step. The prefix of an action is its controller's folder (`Controller/Admin` gives `Admin`); a plugin whose controllers answer to another prefix says so in `Crowd.discovery.prefixes`, plugin => [folder => prefix], e.g. `['Shop' => ['Manage' => 'Admin']]`. Crowd, Croute and Crier add their own entries when their prefix is set. A permission `Resource::*` covers all actions of a controller. Permissions are cached in the `_crowd_` cache config and cleared whenever they change.
 
 ### In templates
 
@@ -192,6 +192,8 @@ At `Crowd.manage.path` (default `/admin/crowd`; any other path or area works, e.
 
 Super users may open everything. Give other roles parts of it in the matrix, e.g. `Crowd.Manage/Users::index` to see the user list, `Crowd.Manage/Users::*` for all of the user pages. Buttons for what a user may not do are hidden.
 
+The routing prefix is `Manage` unless you set `Crowd.manage.prefix`. With `'prefix' => 'Admin'` the requests carry `prefix: Admin`, so your app's rules for that prefix apply here too, and the permissions are named `Crowd.Admin/Users::*` and so on: set the prefix before you hand out rights, those given under another prefix no longer apply. The controllers exist only once, in `Crowd\Controller\Manage`; an autoloader answers `Crowd\Controller\Admin\UsersController` with an alias of the real class, and the templates stay in `Manage/`. Link to the pages with `CrowdPlugin::url(['controller' => 'Users', 'action' => 'index'])`.
+
 Some rules hold for everybody: only super users change super users and hand out super roles; nobody blocks, deletes or signs in as themselves; the last active super user stays.
 
 *Sign in as* shows the site as the user sees it, with their permissions. Their profile page has the way back (a POST to `/impersonation/stop`); `$this->User->isImpersonating()` tells templates.
@@ -224,7 +226,8 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
     'tokens' => ['invitation' => '+7 days', 'password_reset' => '+1 hour', 'confirm_email' => '+3 days'],
     'email' => ['profile' => 'default', 'from' => null],
     'manage' => [
-        'path' => '/admin/crowd',    // any area or none, e.g. '/crowd'; false: no routes
+        'path' => '/admin/crowd',    // any area or none, e.g. '/crowd'; null: /<prefix>/crowd; false: no routes
+        'prefix' => 'Manage',        // routing prefix, e.g. 'Admin'
         'limit' => 25,               // rows per page
     ],
     'layouts' => [

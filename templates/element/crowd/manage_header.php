@@ -47,7 +47,7 @@ else : ?>
 <?php endif; ?>
 <ul class="nav nav-tabs mb-4">
     <?php foreach ($tabs as $controller => $label) :
-        $url = ['plugin' => 'Crowd', 'prefix' => 'Manage', 'controller' => $controller, 'action' => 'index'];
+        $url = \Crowd\CrowdPlugin::url(['controller' => $controller, 'action' => 'index']);
         if (!$this->User->can($url)) {
             continue;
         }

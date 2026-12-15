@@ -7,6 +7,7 @@ use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
+use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
@@ -104,10 +105,9 @@ class ProfileController extends AppController
             $user instanceof User ? $user->email : null,
         );
         $this->Flash->success(__d('crowd', 'You are yourself again.'));
-        $manage = Configure::read('Crowd.manage.path');
 
-        return $this->redirect(is_string($manage)
-            ? ['plugin' => 'Crowd', 'prefix' => 'Manage', 'controller' => 'Users', 'action' => 'index']
+        return $this->redirect(CrowdPlugin::path() !== null
+            ? CrowdPlugin::url(['controller' => 'Users', 'action' => 'index'])
             : (string)Configure::read('Crowd.account.loginRedirect', '/'));
     }
 

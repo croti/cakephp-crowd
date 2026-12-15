@@ -129,6 +129,7 @@ Mailer::setConfig('default', ['transport' => 'default', 'from' => 'app@example.c
 
 Plugin::getCollection()->add(new CrowdPlugin(['path' => $pluginRoot . DS]));
 CrowdPlugin::loadConfig();
+CrowdPlugin::aliasControllers();
 Router::reload();
 
 (new Migrator())->run(['plugin' => 'Crowd']);

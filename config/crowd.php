@@ -45,9 +45,14 @@ return [
     // Management pages: users, roles, permissions, log. The path may lie in
     // any area or none: '/admin/crowd', '/backend/users', '/crowd'.
     // false = no routes. Who may open them is set in the permission matrix
-    // ("Crowd.Manage/Users::*" …); super roles may always.
+    // ("Crowd.Manage/Users::*" …, with another prefix "Crowd.Admin/Users::*");
+    // super roles may always.
     'manage' => [
+        // null: /<prefix>/crowd.
         'path' => '/admin/crowd',
+        // Routing prefix, e.g. 'Admin' or 'Admin/Users'. The controllers and
+        // templates stay in Manage. Default: 'Manage'.
+        'prefix' => 'Manage',
         // Rows per page in the lists.
         'limit' => 25,
     ],
@@ -88,6 +93,11 @@ return [
     // Plugins whose controllers are left out of the matrix.
     'discovery' => [
         'exclude' => ['DebugKit', 'Bake', 'Migrations'],
+        // Routing prefixes of controllers that live in another folder:
+        // plugin => [folder => prefix], e.g. ['Shop' => ['Manage' => 'Admin']]
+        // when Shop's Controller/Manage classes answer to the prefix Admin.
+        // Crowd, Croute and Crier add theirs themselves.
+        'prefixes' => [],
     ],
     // Cache config for the matrix; false = no cache. '_crowd_' is set up
     // by Crowd (files in tmp/cache/crowd).
