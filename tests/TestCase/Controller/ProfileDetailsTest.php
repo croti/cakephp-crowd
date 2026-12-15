@@ -227,6 +227,10 @@ class ProfileDetailsTest extends TestCase
 
         Configure::write('Crowd.profile.avatar.url', null);
         $this->assertNull(AvatarBehavior::url('0123456789abcdef.png'), 'outside webroot, no URL');
+        foreach (['/var/avatars', 'C:\\data\\avatars', 'D:/data/avatars'] as $absolute) {
+            Configure::write('Crowd.profile.avatar.path', $absolute);
+            $this->assertNull(AvatarBehavior::url('0123456789abcdef.png'), $absolute);
+        }
 
         Configure::write('Crowd.profile.avatar.path', 'files/avatars/');
         $this->assertSame('/files/avatars/0123456789abcdef.png', AvatarBehavior::url('0123456789abcdef.png'));

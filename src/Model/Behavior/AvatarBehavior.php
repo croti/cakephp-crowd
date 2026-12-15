@@ -90,8 +90,14 @@ class AvatarBehavior extends Behavior
         if (is_string($base) && $base !== '') {
             return rtrim($base, '/') . '/' . $file;
         }
-        $path = trim(str_replace('\\', '/', (string)Configure::read('Crowd.profile.avatar.path', '')), '/');
-        if ($path === '' || static::isAbsolute($path)) {
+        // Judge the path as configured: trimming first turns "/var/…" into
+        // a webroot path.
+        $path = str_replace('\\', '/', (string)Configure::read('Crowd.profile.avatar.path', ''));
+        if (static::isAbsolute($path)) {
+            return null;
+        }
+        $path = trim($path, '/');
+        if ($path === '') {
             return null;
         }
 
