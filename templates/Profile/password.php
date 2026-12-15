@@ -23,6 +23,7 @@ $this->assign('title', __d('crowd', 'Change password'));
                 'type' => 'password',
                 'label' => __d('crowd', 'New password'),
                 'autocomplete' => 'new-password',
+                'help' => \Crowd\Validation\PasswordRules::hint(),
                 'value' => '',
                 'required' => true,
             ]]) ?>

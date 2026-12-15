@@ -103,9 +103,20 @@ $check = function (int $roleId, string $key, string $label, ?string $all = null)
                                 </td>
                             <?php endforeach; ?>
                         </tr>
-                        <?php foreach ($actions as $action) : ?>
+                        <?php foreach ($actions as $i => $action) : ?>
                             <tr>
-                                <td class="ps-4"><?= h($action->action) ?></td>
+                                <?php if ($action->isAllRecords()) : ?>
+                                    <td class="ps-5 small text-body-secondary">
+                                        <?= __d('crowd', '… also on records of others') ?>
+                                    </td>
+                                <?php else : ?>
+                                    <td class="ps-4">
+                                        <?= h($action->action) ?>
+                                        <?php if (isset($actions[$i + 1]) && $actions[$i + 1]->isAllRecords()) : ?>
+                                            <span class="small text-body-secondary">· <?= __d('crowd', 'own records') ?></span>
+                                        <?php endif; ?>
+                                    </td>
+                                <?php endif; ?>
                                 <?php if ($action->access !== Action::MATRIX) : ?>
                                     <td colspan="<?= count($roles) ?>" class="text-center small text-body-secondary">
                                         <?= $action->access === Action::PUBLIC

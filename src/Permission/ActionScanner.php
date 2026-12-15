@@ -43,10 +43,15 @@ class ActionScanner
                 $actions[$action->key()] = $action->withAccess($this->checker->access($action));
             }
         }
-        uksort($actions, function (string $a, string $b) use ($actions): int {
-            return [$actions[$a]->plugin !== null, $actions[$a]->resource(), $actions[$a]->action !== 'index', $a]
-                <=> [$actions[$b]->plugin !== null, $actions[$b]->resource(), $actions[$b]->action !== 'index', $b];
-        });
+        // App first, by controller, `index` first, "all records" right after its action.
+        $order = function (Action $action): array {
+            $base = $action->isAllRecords()
+                ? substr($action->action, 0, -strlen(Action::ALL_RECORDS))
+                : $action->action;
+
+            return [$action->plugin !== null, $action->resource(), $base !== 'index', $base, $action->isAllRecords()];
+        };
+        uasort($actions, fn(Action $a, Action $b): int => $order($a) <=> $order($b));
 
         return $actions;
     }
@@ -110,9 +115,14 @@ class ActionScanner
                 continue;
             }
             $prefix = $segments ? implode('/', $segments) : null;
+            $own = Ownership::attribute($class);
             foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
                 if ($this->isAction($method)) {
-                    $actions[] = new Action($plugin, $prefix, $controller, $method->getName());
+                    $action = new Action($plugin, $prefix, $controller, $method->getName());
+                    $actions[] = $action;
+                    if ($own !== null && in_array($action->action, $own->actions, true)) {
+                        $actions[] = $action->allRecords();
+                    }
                 }
             }
         }

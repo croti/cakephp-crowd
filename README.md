@@ -4,7 +4,7 @@ User management for CakePHP 5: sign-in, roles and a permission matrix read from 
 
 Crowd runs on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx) its pages take the theme's look; with [Croute](https://github.com/croti/cakephp-croute) menus hide what a user may not open.
 
-> Work in progress. Done: sign-in, "stay signed in", registration and invitations, password reset, profile, roles and the permission matrix, management pages, log. Next: lockout after failed sign-ins, password rules, Cronyx user menu, Croute menus that hide what a user may not open.
+> Work in progress. Done: sign-in, "stay signed in", registration and invitations, password reset, profile, roles and the permission matrix, management pages, log, lockout, password rules, own records, Cronyx and Croute integration. Next: German translation, release.
 
 ## Requirements
 
@@ -125,6 +125,57 @@ The signed-in user is a `Crowd\Model\Entity\User`: `$this->request->getAttribute
 
 Set `'authorization' => false` to skip all of this and only use sign-in; then protect pages with cakephp/authentication's component as usual.
 
+### Own records
+
+When records belong to users (an `author_id`, `user_id` …), mark the controller and load the component:
+
+```php
+use Crowd\Attribute\OwnRecords;
+
+#[OwnRecords(field: 'user_id', actions: ['index', 'edit', 'delete'])]
+class ArticlesController extends AppController
+{
+    public function initialize(): void
+    {
+        parent::initialize();
+        $this->loadComponent('Crowd.Owner');
+    }
+
+    public function index()
+    {
+        $articles = $this->paginate($this->Owner->scope($this->Articles->find()));
+    }
+
+    public function add()
+    {
+        $article = $this->Owner->assign($this->Articles->newEmptyEntity());   // owned by the signed-in user
+    }
+
+    public function edit($id)
+    {
+        $article = $this->Articles->get($id);
+        $this->Owner->check($article);   // 403 for others' articles
+    }
+}
+```
+
+The matrix then has a second row under each listed action, "… also on records of others" (`Articles::edit@all`): authors get `edit`, editors `edit` and `edit@all`. A tick on the whole controller and super roles include it. In templates: `$this->User->can(['action' => 'edit', $article->id], $article)`.
+
+## Security
+
+**Lockout.** After `Crowd.lockout.attempts` (5) failed sign-ins in a row an account cannot sign in for `Crowd.lockout.duration` (15 minutes), not even with the right password. The answer stays "e-mail address, user name or password not correct", so it tells nobody which accounts exist; sessions already open go on. A password reset or the *Unlock* button in the management pages lifts it. Failed sign-ins and lockouts are logged.
+
+**Password rules** for new passwords, in `Crowd.password`: `minLength` (8), `digits`, `mixedCase`, `symbols` (off), `notPersonal` (not the e-mail address, user name or name; on), `notCommon` (not one of the most common passwords; on). Forms show the rules below the password field.
+
+## Cronyx and Croute
+
+Both work without settings when the plugins are loaded:
+
+- **Cronyx**: the user menu shows the signed-in user with their roles and links to the profile, the management pages (if allowed), "Back to my account" during *sign in as*, and sign out; the frontend navbar gets "Sign in" or the user's name. The app's own links (`Cronyx.admin.user.links`) follow; its own `logout` and `navbar.cta` win.
+- **Croute**: menu items the user may not open are hidden: routes, links to pages of the app and entries of data sources and automatic menus. An item's `permissions` field `{"roles": ["editor"]}` limits it to roles.
+
+`'cronyx' => false` or `'croute' => false` switches them off.
+
 ## Management pages
 
 At `Crowd.manage.path` (default `/admin/crowd`; any other path or area works, e.g. `/crowd`, `/backend/users`):
@@ -186,7 +237,14 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
     'log' => true,                   // false: no log
     'identityFields' => ['email', 'username'],
     'remember' => ['cookie' => 'CrowdRemember', 'expires' => '+30 days'], // 'cookie' => false: no "stay signed in"
-    'password' => ['minLength' => 8],
+    'password' => [
+        'minLength' => 8,
+        'digits' => false, 'mixedCase' => false, 'symbols' => false,
+        'notPersonal' => true, 'notCommon' => true,
+    ],
+    'lockout' => ['attempts' => 5, 'duration' => '+15 minutes'],   // 'attempts' => 0: no lockout
+    'cronyx' => null,                // user menu; null: on when Cronyx is loaded
+    'croute' => null,                // hide menu items; null: on when Croute is loaded
 ],
 ```
 

@@ -21,6 +21,7 @@ $this->assign('title', __d('crowd', 'Create an account'));
     'type' => 'password',
     'label' => __d('crowd', 'Password'),
     'autocomplete' => 'new-password',
+    'help' => \Crowd\Validation\PasswordRules::hint(),
     'value' => '',
 ]]) ?>
 <?= $this->element('Crowd.crowd/field', ['field' => 'password_confirm', 'options' => [

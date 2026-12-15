@@ -96,9 +96,34 @@ return [
         'expires' => '+30 days',
     ],
 
+    // Password rules for new passwords (existing ones keep working).
     'password' => [
         'minLength' => 8,
+        // Require at least one digit / upper- and lower-case letters / a
+        // character that is neither letter nor digit.
+        'digits' => false,
+        'mixedCase' => false,
+        'symbols' => false,
+        // Refuse passwords that contain the e-mail address, user name or name.
+        'notPersonal' => true,
+        // Refuse very common passwords ("password", "12345678", "qwertz123" …).
+        'notCommon' => true,
     ],
+
+    // Lockout: after this many failed sign-ins in a row the account cannot
+    // sign in for a while (also not with the right password). A password
+    // reset or the management pages unlock it. 'attempts' => 0: no lockout.
+    'lockout' => [
+        'attempts' => 5,
+        'duration' => '+15 minutes',
+    ],
+
+    // Bonus integrations; null = on when the plugin is loaded.
+    // Cronyx: user menu (profile, back from "sign in as", management, sign
+    // out) and the sign-in button of the frontend navbar.
+    'cronyx' => null,
+    // Croute: hide menu items the user may not open.
+    'croute' => null,
 
     // Bootstrap for Crowd's own layouts (not used with Cronyx). false = the
     // app loads Bootstrap itself.

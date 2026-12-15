@@ -77,6 +77,10 @@ class PermissionChecker
         }
 
         $level = Action::MATRIX;
+        if ($action->isAllRecords()) {
+            // Others' records: only super roles and the matrix.
+            return static::$levels[$key] = Action::MATRIX;
+        }
         if ($this->matches($key, (array)Configure::read('Crowd.access.public', []))) {
             $level = Action::PUBLIC;
         } elseif ($this->matches($key, (array)Configure::read('Crowd.access.signedIn', []))) {

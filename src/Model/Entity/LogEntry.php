@@ -35,6 +35,8 @@ class LogEntry extends Entity
     public const USER_BLOCKED = 'user_blocked';
     public const USER_UNBLOCKED = 'user_unblocked';
     public const USER_DELETED = 'user_deleted';
+    public const USER_LOCKED = 'user_locked';
+    public const USER_UNLOCKED = 'user_unlocked';
     public const LINK_SENT = 'link_sent';
     public const ROLE_CREATED = 'role_created';
     public const ROLE_CHANGED = 'role_changed';
@@ -79,6 +81,8 @@ class LogEntry extends Entity
             self::USER_BLOCKED => __d('crowd', 'User blocked'),
             self::USER_UNBLOCKED => __d('crowd', 'User unblocked'),
             self::USER_DELETED => __d('crowd', 'User deleted'),
+            self::USER_LOCKED => __d('crowd', 'Locked after failed sign-ins'),
+            self::USER_UNLOCKED => __d('crowd', 'Lock lifted'),
             self::LINK_SENT => __d('crowd', 'Link sent'),
             self::ROLE_CREATED => __d('crowd', 'Role created'),
             self::ROLE_CHANGED => __d('crowd', 'Role changed'),

@@ -20,6 +20,7 @@ use Cake\ORM\Entity;
  * @property string|null $locale
  * @property \Cake\I18n\DateTime|null $last_login
  * @property int $failed_logins
+ * @property \Cake\I18n\DateTime|null $locked_until
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
  * @property array<\Crowd\Model\Entity\Role> $roles
@@ -50,6 +51,18 @@ class User extends Entity implements IdentityInterface
     protected array $_hidden = [
         'password',
     ];
+
+    /**
+     * Whether failed sign-ins locked the account for now.
+     *
+     * @return bool
+     */
+    public function isLocked(): bool
+    {
+        $until = $this->locked_until ?? null;
+
+        return $until !== null && $until->isFuture();
+    }
 
     /**
      * @param string|null $password Plain password

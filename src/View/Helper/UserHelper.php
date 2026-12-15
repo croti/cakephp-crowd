@@ -3,13 +3,12 @@ declare(strict_types=1);
 
 namespace Crowd\View\Helper;
 
-use Cake\Http\ServerRequest;
-use Cake\Routing\Exception\MissingRouteException;
-use Cake\Routing\Router;
+use Cake\Datasource\EntityInterface;
 use Cake\View\Helper;
 use Crowd\Auth\CrowdAuthenticationProvider;
 use Crowd\Model\Entity\User;
 use Crowd\Permission\Action;
+use Crowd\Permission\Ownership;
 use Crowd\Permission\PermissionChecker;
 
 /**
@@ -96,16 +95,25 @@ class UserHelper extends Helper
      * Whether the user (or a guest) may open a URL: a route array or a path
      * of this app. Unknown URLs give false.
      *
+     * With a record, for controllers with `#[OwnRecords]`: whether the
+     * user may use the action on that record (their own, or all records).
+     *
+     *     $this->User->can(['action' => 'edit', $article->id], $article)
+     *
      * @param array<string, mixed>|string $url Route or path
+     * @param \Cake\Datasource\EntityInterface|null $record Record
      * @return bool
      */
-    public function can(array|string $url): bool
+    public function can(array|string $url, ?EntityInterface $record = null): bool
     {
         $action = $this->action($url);
         if ($action === null) {
             return false;
         }
         $this->checker ??= new PermissionChecker();
+        if ($record !== null) {
+            return (new Ownership($this->checker))->allows($this->user(), $action, $record);
+        }
 
         return $this->checker->allows($this->user(), $action);
     }
@@ -129,15 +137,6 @@ class UserHelper extends Helper
             return Action::fromParams($url);
         }
 
-        $base = (string)$request->getAttribute('base');
-        $path = (string)parse_url($url, PHP_URL_PATH);
-        if ($base !== '' && str_starts_with($path, $base)) {
-            $path = substr($path, strlen($base)) ?: '/';
-        }
-        try {
-            return Action::fromParams(Router::getRouteCollection()->parseRequest(new ServerRequest(['url' => $path])));
-        } catch (MissingRouteException) {
-            return null;
-        }
+        return Action::fromPath($url, (string)$request->getAttribute('base'));
     }
 }

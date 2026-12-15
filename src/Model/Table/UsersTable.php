@@ -10,6 +10,7 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 use Crowd\Model\Entity\User;
+use Crowd\Validation\PasswordRules;
 use function Cake\I18n\__d;
 
 /**
@@ -51,9 +52,7 @@ class UsersTable extends Table
      */
     public function validationDefault(Validator $validator): Validator
     {
-        $minLength = (int)Configure::read('Crowd.password.minLength', 8);
-
-        return $validator
+        $validator
             ->requirePresence('email', 'create')
             ->email('email', false, __d('crowd', 'Please enter a valid e-mail address.'))
             ->maxLength('email', 255)
@@ -71,14 +70,11 @@ class UsersTable extends Table
             ->allowEmptyString('password', null, 'update')
             ->requirePresence('password', 'create')
             ->notEmptyString('password', __d('crowd', 'Please enter a password.'), 'create')
-            ->add('password', 'minLength', [
-                // The plain password, before the entity hashes it.
-                'rule' => ['minLength', $minLength],
-                'message' => __d('crowd', 'The password needs at least {0} characters.', $minLength),
-            ])
             ->allowEmptyString('name')
             ->maxLength('name', 255)
             ->inList('status', [User::STATUS_ACTIVE, User::STATUS_BLOCKED, User::STATUS_PENDING]);
+
+        return PasswordRules::apply($validator);
     }
 
     /**
@@ -275,6 +271,71 @@ class UsersTable extends Table
     }
 
     /**
+     * Active users who are not locked: may sign in with a password.
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User> $query Query
+     * @return \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User>
+     */
+    public function findSignIn(SelectQuery $query): SelectQuery
+    {
+        $field = $this->aliasField('locked_until');
+
+        return $this->findActive($query)
+            ->where(['OR' => [$field . ' IS' => null, $field . ' <=' => new DateTime()]]);
+    }
+
+    /**
+     * Count a failed sign-in for the identity (e-mail address or user name)
+     * and lock the account when `Crowd.lockout.attempts` is reached.
+     *
+     * @param string $identity What was typed in
+     * @return \Crowd\Model\Entity\User|null The user, if this attempt locked them
+     */
+    public function recordFailure(string $identity): ?User
+    {
+        $identity = trim($identity);
+        if ($identity === '') {
+            return null;
+        }
+        $or = [];
+        foreach ((array)Configure::read('Crowd.identityFields', ['email']) as $field) {
+            $or[$this->aliasField((string)$field)] = $identity;
+        }
+        /** @var \Crowd\Model\Entity\User|null $user */
+        $user = $this->find()->where(['OR' => $or])->first();
+        if ($user === null || $user->isLocked()) {
+            return null;
+        }
+
+        $user->failed_logins = $user->failed_logins + 1;
+        $attempts = (int)Configure::read('Crowd.lockout.attempts', 0);
+        $locked = $attempts > 0 && $user->failed_logins >= $attempts;
+        if ($locked) {
+            $user->locked_until = new DateTime((string)Configure::read('Crowd.lockout.duration', '+15 minutes'));
+            $user->failed_logins = 0;
+        }
+        $this->updateAll(
+            ['failed_logins' => $user->failed_logins, 'locked_until' => $user->locked_until],
+            ['id' => $user->id],
+        );
+
+        return $locked ? $user : null;
+    }
+
+    /**
+     * Lift a lockout.
+     *
+     * @param \Crowd\Model\Entity\User $user User
+     * @return void
+     */
+    public function unlock(User $user): void
+    {
+        $this->updateAll(['failed_logins' => 0, 'locked_until' => null], ['id' => $user->id]);
+        $user->failed_logins = 0;
+        $user->locked_until = null;
+    }
+
+    /**
      * Note a successful sign-in.
      *
      * @param \Crowd\Model\Entity\User $user User
@@ -283,7 +344,7 @@ class UsersTable extends Table
     public function recordLogin(User $user): void
     {
         $this->updateAll(
-            ['last_login' => new DateTime(), 'failed_logins' => 0],
+            ['last_login' => new DateTime(), 'failed_logins' => 0, 'locked_until' => null],
             ['id' => $user->id],
         );
     }

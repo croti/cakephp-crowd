@@ -35,6 +35,8 @@ class Application extends BaseApplication
         $routes->connect('/secret', ['controller' => 'Pages', 'action' => 'secret']);
         $routes->connect('/open', ['controller' => 'Pages', 'action' => 'open']);
         $routes->connect('/hidden', ['controller' => 'Pages', 'action' => 'hidden']);
+        $routes->connect('/notes/{action}/*', ['controller' => 'Notes']);
+        $routes->connect('/notes', ['controller' => 'Notes', 'action' => 'index']);
         $routes->prefix('Admin', function (RouteBuilder $routes): void {
             $routes->fallbacks(DashedRoute::class);
         });

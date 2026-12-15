@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace Crowd\Permission;
 
 use Cake\Core\App;
+use Cake\Http\ServerRequest;
+use Cake\Routing\Exception\MissingRouteException;
+use Cake\Routing\Router;
 use Cake\Utility\Inflector;
 
 /**
@@ -14,6 +17,12 @@ final class Action
     public const PUBLIC = 'public';
     public const SIGNED_IN = 'signedIn';
     public const MATRIX = 'matrix';
+
+    /**
+     * Suffix of the matrix entry "also others' records" of an action
+     * (`#[OwnRecords]`): `Admin/Articles::edit@all`.
+     */
+    public const ALL_RECORDS = '@all';
 
     /**
      * @param string|null $plugin Plugin, e.g. 'Shop'
@@ -92,6 +101,55 @@ final class Action
             'Controller' . $namespace,
             'Controller',
         );
+    }
+
+    /**
+     * The action a path of this app leads to ('/admin/posts', also with
+     * the app's base path); null for unknown paths and URLs with a host.
+     *
+     * @param string $url Path
+     * @param string $base The app's base path, e.g. '/myapp'
+     * @return self|null
+     */
+    public static function fromPath(string $url, string $base = ''): ?self
+    {
+        if (parse_url($url, PHP_URL_HOST) !== null || str_starts_with($url, '//')) {
+            return null;
+        }
+        $path = (string)parse_url($url, PHP_URL_PATH);
+        if ($path === '' || !str_starts_with($path, '/')) {
+            return null;
+        }
+        if ($base !== '' && str_starts_with($path, $base)) {
+            $path = substr($path, strlen($base)) ?: '/';
+        }
+        try {
+            return static::fromParams(
+                Router::getRouteCollection()->parseRequest(new ServerRequest(['url' => $path])),
+            );
+        } catch (MissingRouteException) {
+            return null;
+        }
+    }
+
+    /**
+     * The "all records" entry of this action.
+     *
+     * @return self
+     */
+    public function allRecords(): self
+    {
+        return new self($this->plugin, $this->prefix, $this->controller, $this->action . self::ALL_RECORDS);
+    }
+
+    /**
+     * Whether this is an "all records" entry.
+     *
+     * @return bool
+     */
+    public function isAllRecords(): bool
+    {
+        return str_ends_with($this->action, self::ALL_RECORDS);
     }
 
     /**

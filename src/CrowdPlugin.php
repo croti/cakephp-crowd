@@ -12,6 +12,7 @@ use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\Plugin;
 use Cake\Core\PluginApplicationInterface;
+use Cake\Event\EventManager;
 use Cake\Http\Middleware\EncryptedCookieMiddleware;
 use Cake\Http\MiddlewareQueue;
 use Cake\Routing\Route\DashedRoute;
@@ -24,6 +25,8 @@ use Crowd\Command\InviteCommand;
 use Crowd\Command\LogCommand;
 use Crowd\Command\PermissionsCommand;
 use Crowd\Command\RoleCommand;
+use Crowd\Integration\CronyxUserMenu;
+use Crowd\Integration\CrouteVisibilityChecker;
 
 /**
  * Crowd user management plugin.
@@ -51,6 +54,30 @@ class CrowdPlugin extends BasePlugin
                 'duration' => '+1 day',
             ]);
         }
+
+        if (static::integrates('cronyx', 'Cronyx')) {
+            if (CronyxUserMenu::registered() === null) {
+                EventManager::instance()->on(new CronyxUserMenu());
+            }
+        }
+        if (static::integrates('croute', 'Croute') && Configure::read('Croute.visibilityChecker') === null) {
+            Configure::write('Croute.visibilityChecker', CrouteVisibilityChecker::class);
+        }
+    }
+
+    /**
+     * Whether a bonus integration is on: `Crowd.<key>` true, or null and
+     * the plugin loaded.
+     *
+     * @param string $key Config key ('cronyx', 'croute')
+     * @param string $plugin Plugin name
+     * @return bool
+     */
+    public static function integrates(string $key, string $plugin): bool
+    {
+        $setting = Configure::read('Crowd.' . $key);
+
+        return $setting === null ? Plugin::isLoaded($plugin) : (bool)$setting;
     }
 
     /**

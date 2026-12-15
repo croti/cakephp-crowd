@@ -39,6 +39,8 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
             'userModel' => 'Crowd.Users',
             'finder' => 'active',
         ];
+        // Signing in with a password also needs the account not locked.
+        $signIn = ['finder' => 'signIn'] + $resolver;
 
         $authenticators = [
             'Authentication.PrimaryKeySession' => [
@@ -58,7 +60,7 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
                         'username' => (array)Configure::read('Crowd.identityFields', ['email']),
                         'password' => 'password',
                     ],
-                    'resolver' => $resolver,
+                    'resolver' => $signIn,
                 ],
             ],
         ];
@@ -77,7 +79,7 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
                 'identifier' => [
                     'className' => 'Authentication.Password',
                     'fields' => ['username' => 'email', 'password' => 'password'],
-                    'resolver' => $resolver,
+                    'resolver' => $signIn,
                 ],
             ];
         }

@@ -24,6 +24,7 @@ $this->set('subtitle', $invitation
     'type' => 'password',
     'label' => __d('crowd', 'New password'),
     'autocomplete' => 'new-password',
+    'help' => \Crowd\Validation\PasswordRules::hint(),
     'value' => '',
     'required' => true,
     'autofocus' => !$invitation,

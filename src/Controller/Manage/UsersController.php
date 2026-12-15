@@ -185,6 +185,26 @@ class UsersController extends AppController
     }
 
     /**
+     * Lift a lockout after failed sign-ins (POST).
+     *
+     * @param string $id User id
+     * @return \Cake\Http\Response|null
+     */
+    public function unlock(string $id): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        $user = $this->Users->get($id, contain: ['Roles']);
+        if (!$this->mayTouch($user)) {
+            return $this->redirect(['action' => 'index']);
+        }
+        $this->Users->unlock($user);
+        $this->audit(LogEntry::USER_UNLOCKED, $user->email);
+        $this->Flash->success(__d('crowd', '{0} may sign in again.', $user->display_name));
+
+        return $this->redirect(['action' => 'edit', $id]);
+    }
+
+    /**
      * Delete (POST).
      *
      * @param string $id User id

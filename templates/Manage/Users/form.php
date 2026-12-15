@@ -49,7 +49,9 @@ $can = fn(string $action): bool => !$new && $this->User->can(['action' => $actio
                     'autocomplete' => 'new-password',
                     'value' => '',
                     'required' => $new,
-                    'help' => $new ? null : __d('crowd', 'Leave empty to keep the password.'),
+                    'help' => $new
+                        ? \Crowd\Validation\PasswordRules::hint()
+                        : \Crowd\Validation\PasswordRules::hint() . ' ' . __d('crowd', 'Leave empty to keep the password.'),
                 ]]) ?>
                 <?php if (!$isMe) : ?>
                     <?= $this->element('Crowd.crowd/field', ['field' => 'status', 'options' => [
@@ -83,6 +85,19 @@ $can = fn(string $action): bool => !$new && $this->User->can(['action' => $actio
                     <dl class="row small mb-0">
                         <dt class="col-5"><?= __d('crowd', 'Status') ?></dt>
                         <dd class="col-7"><?= $this->element('Crowd.crowd/status', ['status' => $user->getOriginal('status')]) ?></dd>
+                        <?php if ($user->isLocked()) : ?>
+                            <dt class="col-5"><?= __d('crowd', 'Locked until') ?></dt>
+                            <dd class="col-7">
+                                <?= h($user->locked_until?->i18nFormat()) ?>
+                                <?php if ($can('unlock')) : ?>
+                                    <?= $this->Form->postLink(
+                                        __d('crowd', 'Unlock'),
+                                        ['action' => 'unlock', $user->id],
+                                        ['class' => 'btn btn-sm btn-outline-warning ms-2'],
+                                    ) ?>
+                                <?php endif; ?>
+                            </dd>
+                        <?php endif; ?>
                         <dt class="col-5"><?= __d('crowd', 'Last sign-in') ?></dt>
                         <dd class="col-7"><?= $user->last_login ? h($user->last_login->i18nFormat()) : '–' ?></dd>
                         <dt class="col-5"><?= __d('crowd', 'Created') ?></dt>

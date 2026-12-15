@@ -90,7 +90,12 @@ $statuses = [
                                 <span class="badge <?= $r->is_super ? 'text-bg-primary' : 'bg-body-secondary text-body-emphasis border' ?>"><?= h($r->name) ?></span>
                             <?php endforeach; ?>
                         </td>
-                        <td><?= $this->element('Crowd.crowd/status', ['status' => $user->status]) ?></td>
+                        <td>
+                            <?= $this->element('Crowd.crowd/status', ['status' => $user->status]) ?>
+                            <?php if ($user->isLocked()) : ?>
+                                <span class="badge text-bg-danger" title="<?= h($user->locked_until?->i18nFormat()) ?>"><?= __d('crowd', 'Locked') ?></span>
+                            <?php endif; ?>
+                        </td>
                         <td class="small"><?= $user->last_login ? h($user->last_login->i18nFormat()) : '–' ?></td>
                         <td class="small"><?= $user->created ? h($user->created->i18nFormat([IntlDateFormatter::MEDIUM, IntlDateFormatter::NONE])) : '' ?></td>
                     </tr>

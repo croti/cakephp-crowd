@@ -10,6 +10,7 @@ use Cake\Http\Response;
 use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
+use Crowd\Validation\PasswordRules;
 use function Cake\I18n\__d;
 
 /**
@@ -81,13 +82,14 @@ class ProfileController extends AppController
     }
 
     /**
-     * Back from "sign in as" to one's own account (POST).
+     * Back from "sign in as" to one's own account. GET as well, for menu
+     * links: it only ever gives the real user their account back.
      *
      * @return \Cake\Http\Response|null
      */
     public function stopImpersonating(): ?Response
     {
-        $this->request->allowMethod(['post']);
+        $this->request->allowMethod(['get', 'post']);
         if (!$this->impersonating()) {
             return $this->redirect(['action' => 'index']);
         }
@@ -120,6 +122,7 @@ class ProfileController extends AppController
 
         if ($this->request->is(['post', 'put', 'patch'])) {
             $data = (array)$this->request->getData();
+            $data[PasswordRules::PERSONAL] = [$user->email, $user->username, $user->name];
             $current = (string)($data['current_password'] ?? '');
             $user = $this->Users->patchEntity($user, $data, ['validate' => 'password', 'fields' => ['password']]);
             if (!$this->checkPassword($this->Users->get($user->id), $current)) {

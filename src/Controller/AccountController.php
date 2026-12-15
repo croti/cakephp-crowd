@@ -14,6 +14,7 @@ use Crowd\Model\Entity\Token;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\TokensTable;
 use Crowd\Model\Table\UsersTable;
+use Crowd\Validation\PasswordRules;
 use function Cake\I18n\__d;
 
 /**
@@ -79,8 +80,23 @@ class AccountController extends AppController
         }
 
         if ($this->request->is('post')) {
-            $this->logEvent(LogEntry::LOGIN_FAILED, null, trim((string)$this->request->getData('identity')));
+            $identity = trim((string)$this->request->getData('identity'));
+            $this->logEvent(LogEntry::LOGIN_FAILED, null, $identity);
+            $locked = $this->Users->recordFailure($identity);
+            if ($locked !== null) {
+                $this->logEvent(LogEntry::USER_LOCKED, null, $locked->email, [
+                    'until' => $locked->locked_until?->format('Y-m-d H:i:s'),
+                ]);
+            }
+            // The same answer for unknown, wrong and locked: it tells nobody
+            // which addresses exist.
             $this->Flash->error(__d('crowd', 'The e-mail address, user name or password is not correct.'));
+            if ((int)Configure::read('Crowd.lockout.attempts', 0) > 0) {
+                $this->Flash->info(__d(
+                    'crowd',
+                    'After several failed attempts an account is locked for a while. "Forgot password" unlocks it.',
+                ));
+            }
         }
         $this->set('remember', is_string(Configure::read('Crowd.remember.cookie')));
 
@@ -233,7 +249,9 @@ class AccountController extends AppController
 
         if ($this->request->is(['post', 'put'])) {
             $fields = $type === Token::INVITATION ? ['password', 'name'] : ['password'];
-            $user = $this->Users->patchEntity($user, (array)$this->request->getData(), [
+            $data = (array)$this->request->getData();
+            $data[PasswordRules::PERSONAL] = [$user->email, $user->username, $user->name];
+            $user = $this->Users->patchEntity($user, $data, [
                 'validate' => 'password',
                 'fields' => $fields,
             ]);
@@ -242,6 +260,7 @@ class AccountController extends AppController
             }
             if ($this->Users->save($user)) {
                 $this->Tokens->useUp($found);
+                $this->Users->unlock($user);
                 $this->logEvent(
                     $type === Token::INVITATION ? LogEntry::INVITATION_ACCEPTED : LogEntry::PASSWORD_RESET,
                     $user,
