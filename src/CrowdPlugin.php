@@ -22,10 +22,12 @@ use Cake\Utility\Security;
 use Crowd\Auth\CrowdAuthenticationProvider;
 use Crowd\Auth\CrowdAuthorizationProvider;
 use Crowd\Command\CreateAdminCommand;
+use Crowd\Command\InstallCommand;
 use Crowd\Command\InviteCommand;
 use Crowd\Command\LogCommand;
 use Crowd\Command\PermissionsCommand;
 use Crowd\Command\RoleCommand;
+use Crowd\Install\AppConfigFile;
 use Crowd\Integration\CronyxUserMenu;
 use Crowd\Integration\CrouteVisibilityChecker;
 
@@ -284,6 +286,7 @@ class CrowdPlugin extends BasePlugin
     public function console(CommandCollection $commands): CommandCollection
     {
         return $commands
+            ->add('crowd install', InstallCommand::class)
             ->add('crowd create-admin', CreateAdminCommand::class)
             ->add('crowd invite', InviteCommand::class)
             ->add('crowd log', LogCommand::class)
@@ -300,6 +303,7 @@ class CrowdPlugin extends BasePlugin
     {
         /** @var array<string, mixed> $defaults */
         $defaults = require dirname(__DIR__) . DS . 'config' . DS . 'crowd.php';
+        $defaults = static::merge($defaults, AppConfigFile::read());
         Configure::write('Crowd', static::merge($defaults, (array)Configure::read('Crowd', [])));
     }
 

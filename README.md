@@ -15,11 +15,12 @@ Crowd runs on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx) it
 ```bash
 composer require croti/cakephp-crowd
 bin/cake plugin load Crowd
-bin/cake migrations migrate -p Crowd
-bin/cake crowd create-admin
+bin/cake crowd install
 ```
 
-Run the migration again after updates: new versions may add tables.
+`bin/cake crowd install` asks for the addresses of the account and management pages and the routing prefix, then runs the migrations and, when there is none yet, creates the first administrator (`crowd create-admin`; `--email` and `--password` answer it) and writes them to `config/crowd.php` of your app, which the plugin reads by itself (`config/app.php` still wins over it). Options answer the questions (`bin/cake crowd install --help`); `--yes` asks nothing and keeps the current values. Run it again at any time, e.g. after an update.
+
+Run `bin/cake crowd install` (or the migration) again after updates: new versions may add tables.
 
 `crowd create-admin` asks for the e-mail address and password of the first user, who gets the super role (may do everything). Pass `--email`, `--password`, `--username` and `--name` to skip the questions.
 
