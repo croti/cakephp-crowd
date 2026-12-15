@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace Crowd\Test\Fixture;
 
-use Cake\TestSuite\Fixture\TestFixture;
+use Crowd\Model\Table\UsersTable;
 
-class UsersFixture extends TestFixture
+class UsersFixture extends CrowdFixture
 {
-    public string $tableAlias = 'Crowd.Users';
+    public string $table = 'crowd_users';
+
+    protected string $tableClass = UsersTable::class;
 
     public array $records = [];
 }

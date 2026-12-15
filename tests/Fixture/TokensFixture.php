@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace Crowd\Test\Fixture;
 
-use Cake\TestSuite\Fixture\TestFixture;
+use Crowd\Model\Table\TokensTable;
 
-class TokensFixture extends TestFixture
+class TokensFixture extends CrowdFixture
 {
-    public string $tableAlias = 'Crowd.Tokens';
+    public string $table = 'crowd_tokens';
+
+    protected string $tableClass = TokensTable::class;
 
     public array $records = [];
 }

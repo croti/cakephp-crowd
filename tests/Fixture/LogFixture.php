@@ -3,11 +3,13 @@ declare(strict_types=1);
 
 namespace Crowd\Test\Fixture;
 
-use Cake\TestSuite\Fixture\TestFixture;
+use Crowd\Model\Table\LogTable;
 
-class LogFixture extends TestFixture
+class LogFixture extends CrowdFixture
 {
-    public string $tableAlias = 'Crowd.Log';
+    public string $table = 'crowd_log';
+
+    protected string $tableClass = LogTable::class;
 
     public array $records = [];
 }
