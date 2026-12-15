@@ -15,6 +15,8 @@ use Cake\Core\Configure;
 use Cake\Core\Plugin;
 use Cake\Datasource\ConnectionManager;
 use Cake\I18n\I18n;
+use Cake\Mailer\Mailer;
+use Cake\Mailer\TransportFactory;
 use Cake\Routing\Router;
 use Cake\Utility\Security;
 use Crowd\CrowdPlugin;
@@ -120,6 +122,9 @@ ConnectionManager::setConfig('test', [
     'quoteIdentifiers' => true,
 ]);
 ConnectionManager::alias('test', 'default');
+
+TransportFactory::setConfig('default', ['className' => 'Debug']);
+Mailer::setConfig('default', ['transport' => 'default', 'from' => 'app@example.com']);
 
 Plugin::getCollection()->add(new CrowdPlugin(['path' => $pluginRoot . DS]));
 CrowdPlugin::loadConfig();

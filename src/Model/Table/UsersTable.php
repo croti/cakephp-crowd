@@ -17,6 +17,8 @@ use function Cake\I18n\__d;
  *
  * @property \Cake\ORM\Association\BelongsToMany<\Crowd\Model\Table\RolesTable> $Roles
  * @method \Crowd\Model\Entity\User newEmptyEntity()
+ * @method \Crowd\Model\Entity\User get(mixed $primaryKey, array<string, mixed>|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
+ * @method \Crowd\Model\Entity\User patchEntity(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $data, array<string, mixed> $options = [])
  * @method \Crowd\Model\Entity\User newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
  * @method \Crowd\Model\Entity\User saveOrFail(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $options = [])
  */
@@ -77,6 +79,117 @@ class UsersTable extends Table
             ->allowEmptyString('name')
             ->maxLength('name', 255)
             ->inList('status', [User::STATUS_ACTIVE, User::STATUS_BLOCKED, User::STATUS_PENDING]);
+    }
+
+    /**
+     * Registration: like the default, plus the repeated password.
+     *
+     * @param \Cake\Validation\Validator $validator Validator
+     * @return \Cake\Validation\Validator
+     */
+    public function validationRegister(Validator $validator): Validator
+    {
+        return $this->confirmPassword($this->validationDefault($validator));
+    }
+
+    /**
+     * Invitation: no password yet, the user sets it when accepting.
+     *
+     * @param \Cake\Validation\Validator $validator Validator
+     * @return \Cake\Validation\Validator
+     */
+    public function validationInvite(Validator $validator): Validator
+    {
+        $validator = $this->validationDefault($validator);
+        $validator->remove('password');
+
+        return $validator->allowEmptyString('password');
+    }
+
+    /**
+     * Setting a new password (reset, invitation, change): password and its
+     * repetition.
+     *
+     * @param \Cake\Validation\Validator $validator Validator
+     * @return \Cake\Validation\Validator
+     */
+    public function validationPassword(Validator $validator): Validator
+    {
+        $validator = $this->validationDefault($validator);
+        $validator
+            ->requirePresence('password')
+            ->notEmptyString('password', __d('crowd', 'Please enter a password.'));
+
+        return $this->confirmPassword($validator);
+    }
+
+    /**
+     * @param \Cake\Validation\Validator $validator Validator
+     * @return \Cake\Validation\Validator
+     */
+    protected function confirmPassword(Validator $validator): Validator
+    {
+        return $validator
+            ->requirePresence('password_confirm', true, __d('crowd', 'Please repeat the password.'))
+            ->sameAs('password_confirm', 'password', __d('crowd', 'The passwords do not match.'));
+    }
+
+    /**
+     * A person registers: pending until the e-mail is confirmed (or active
+     * at once with `Crowd.registration.confirm` = false).
+     *
+     * @param array<string, mixed> $data Form data
+     * @return \Crowd\Model\Entity\User Saved, or with errors
+     */
+    public function register(array $data): User
+    {
+        $user = $this->newEntity($data, [
+            'validate' => 'register',
+            'fields' => ['email', 'username', 'name', 'password', 'locale'],
+        ]);
+        $user->status = Configure::read('Crowd.registration.confirm', true)
+            ? User::STATUS_PENDING
+            : User::STATUS_ACTIVE;
+        $user->roles = $this->defaultRoles();
+        $this->save($user);
+
+        return $user;
+    }
+
+    /**
+     * Invite a person: pending, without password, until they accept.
+     *
+     * @param array<string, mixed> $data E-mail address, name, …
+     * @param array<\Crowd\Model\Entity\Role>|null $roles Roles; null = `Crowd.registration.roles`
+     * @return \Crowd\Model\Entity\User Saved, or with errors
+     */
+    public function invite(array $data, ?array $roles = null): User
+    {
+        $user = $this->newEntity($data, [
+            'validate' => 'invite',
+            'fields' => ['email', 'username', 'name', 'locale'],
+        ]);
+        $user->status = User::STATUS_PENDING;
+        $user->roles = $roles ?? $this->defaultRoles();
+        $this->save($user);
+
+        return $user;
+    }
+
+    /**
+     * Roles from `Crowd.registration.roles` that exist.
+     *
+     * @return array<\Crowd\Model\Entity\Role>
+     */
+    public function defaultRoles(): array
+    {
+        $aliases = array_values(array_filter((array)Configure::read('Crowd.registration.roles', []), 'is_string'));
+        if ($aliases === []) {
+            return [];
+        }
+
+        /** @var array<\Crowd\Model\Entity\Role> */
+        return $this->Roles->find()->where(['alias IN' => $aliases])->all()->toList();
     }
 
     /**

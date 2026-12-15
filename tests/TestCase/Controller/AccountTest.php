@@ -17,7 +17,7 @@ class AccountTest extends TestCase
 {
     use IntegrationTestTrait;
 
-    protected array $fixtures = ['plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers'];
+    protected array $fixtures = ['plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers', 'plugin.Crowd.Tokens'];
 
     protected UsersTable $Users;
 

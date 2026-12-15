@@ -16,6 +16,7 @@ use Cake\Routing\RouteBuilder;
 use Cake\Utility\Security;
 use Crowd\Auth\CrowdAuthenticationProvider;
 use Crowd\Command\CreateAdminCommand;
+use Crowd\Command\InviteCommand;
 
 /**
  * Crowd user management plugin.
@@ -37,7 +38,8 @@ class CrowdPlugin extends BasePlugin
     }
 
     /**
-     * Account pages at `Crowd.account.path` (/login, /logout).
+     * Account pages at `Crowd.account.path`: /login, /logout, /register,
+     * /password/forgot, /password/reset/…, /invitation/…, /profile.
      *
      * @param \Cake\Routing\RouteBuilder $routes Route builder
      * @return void
@@ -50,6 +52,16 @@ class CrowdPlugin extends BasePlugin
                 $routes->setRouteClass(DashedRoute::class);
                 $routes->connect('/login', ['controller' => 'Account', 'action' => 'login']);
                 $routes->connect('/logout', ['controller' => 'Account', 'action' => 'logout']);
+                $routes->connect('/register', ['controller' => 'Account', 'action' => 'register']);
+                $routes->connect('/register/confirm/{token}', ['controller' => 'Account', 'action' => 'confirm'])
+                    ->setPass(['token']);
+                $routes->connect('/password/forgot', ['controller' => 'Account', 'action' => 'forgot']);
+                $routes->connect('/password/reset/{token}', ['controller' => 'Account', 'action' => 'reset'])
+                    ->setPass(['token']);
+                $routes->connect('/invitation/{token}', ['controller' => 'Account', 'action' => 'accept'])
+                    ->setPass(['token']);
+                $routes->connect('/profile', ['controller' => 'Profile', 'action' => 'index']);
+                $routes->connect('/profile/password', ['controller' => 'Profile', 'action' => 'password']);
             });
         }
     }
@@ -79,7 +91,9 @@ class CrowdPlugin extends BasePlugin
      */
     public function console(CommandCollection $commands): CommandCollection
     {
-        return $commands->add('crowd create-admin', CreateAdminCommand::class);
+        return $commands
+            ->add('crowd create-admin', CreateAdminCommand::class)
+            ->add('crowd invite', InviteCommand::class);
     }
 
     /**
@@ -138,5 +152,25 @@ class CrowdPlugin extends BasePlugin
         }
 
         return $area === 'account' ? 'Crowd.account' : 'Crowd.manage';
+    }
+
+    /**
+     * Whether people may register themselves.
+     *
+     * @return bool
+     */
+    public static function registrationOpen(): bool
+    {
+        return in_array(Configure::read('Crowd.registration.mode'), ['open', 'both'], true);
+    }
+
+    /**
+     * Whether users may be invited.
+     *
+     * @return bool
+     */
+    public static function invitationsOn(): bool
+    {
+        return in_array(Configure::read('Crowd.registration.mode'), ['invite', 'both'], true);
     }
 }

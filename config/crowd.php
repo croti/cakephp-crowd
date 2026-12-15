@@ -5,15 +5,41 @@ declare(strict_types=1);
  * Crowd defaults. Override any key under `Crowd` in your app's config.
  */
 return [
-    // Account pages: sign-in, sign-out (later also profile, registration).
+    // Account pages: sign-in, sign-out, registration, password reset,
+    // invitations, profile.
     'account' => [
-        // URL path the pages live under: '/' gives /login and /logout,
-        // '/account' gives /account/login. false = no routes.
+        // URL path the pages live under: '/' gives /login, /register,
+        // /profile …; '/account' gives /account/login. false = no routes.
         'path' => '/',
         // Where to go after signing in (unless the user came from a blocked
         // page) and after signing out.
         'loginRedirect' => '/',
         'logoutRedirect' => '/',
+    ],
+
+    // How people get an account:
+    // 'invite' = only by invitation (bin/cake crowd invite, later the
+    //            management pages), 'open' = they register themselves,
+    // 'both'   = both ways.
+    'registration' => [
+        'mode' => 'invite',
+        // Self-registered users confirm their e-mail address first.
+        'confirm' => true,
+        // Role aliases new users get (registered and invited).
+        'roles' => [],
+    ],
+
+    // Lifetime of the links sent by e-mail.
+    'tokens' => [
+        'invitation' => '+7 days',
+        'password_reset' => '+1 hour',
+        'confirm_email' => '+3 days',
+    ],
+
+    // E-mails: the app's mailer profile, and optionally another sender.
+    'email' => [
+        'profile' => 'default',
+        'from' => null,
     ],
 
     // User management (phase 4). The path may lie in any area or none:
@@ -26,6 +52,8 @@ return [
     // the Cronyx plugin is loaded, otherwise Crowd's own simple ones.
     'layouts' => [
         'account' => null,
+        // Profile pages; null keeps the app's default layout.
+        'profile' => null,
         'manage' => null,
     ],
 

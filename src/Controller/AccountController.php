@@ -5,24 +5,41 @@ namespace Crowd\Controller;
 
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
+use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Crowd\CrowdPlugin;
+use Crowd\Mailer\UserMailer;
+use Crowd\Model\Entity\Token;
 use Crowd\Model\Entity\User;
+use Crowd\Model\Table\TokensTable;
 use Crowd\Model\Table\UsersTable;
 use function Cake\I18n\__d;
 
 /**
- * Sign-in and sign-out.
+ * Pages for guests: sign-in, sign-out, registration and its confirmation,
+ * password reset, accepting an invitation.
  */
 class AccountController extends AppController
 {
+    protected UsersTable $Users;
+
+    protected TokensTable $Tokens;
+
     /**
      * @return void
      */
     public function initialize(): void
     {
         parent::initialize();
-        $this->Authentication->allowUnauthenticated(['login', 'logout']);
+        $this->Authentication->allowUnauthenticated([
+            'login', 'logout', 'register', 'confirm', 'forgot', 'reset', 'accept',
+        ]);
+        /** @var \Crowd\Model\Table\UsersTable $users */
+        $users = $this->fetchTable('Crowd.Users');
+        $this->Users = $users;
+        /** @var \Crowd\Model\Table\TokensTable $tokens */
+        $tokens = $this->fetchTable('Crowd.Tokens');
+        $this->Tokens = $tokens;
     }
 
     /**
@@ -33,6 +50,7 @@ class AccountController extends AppController
     {
         parent::beforeRender($event);
         $this->viewBuilder()->setLayout(CrowdPlugin::layout('account'));
+        $this->set('registrationOpen', CrowdPlugin::registrationOpen());
     }
 
     /**
@@ -48,12 +66,10 @@ class AccountController extends AppController
         if ($result !== null && $result->isValid()) {
             if ($this->request->is('post')) {
                 $user = $this->Authentication->getIdentity()?->getOriginalData();
-                $users = $this->fetchTable('Crowd.Users');
-                if ($user instanceof User && $users instanceof UsersTable) {
-                    $users->recordLogin($user);
+                if ($user instanceof User) {
+                    $this->Users->recordLogin($user);
                 }
             }
-
             $target = $this->Authentication->getLoginRedirect()
                 ?? (string)Configure::read('Crowd.account.loginRedirect', '/');
 
@@ -63,7 +79,6 @@ class AccountController extends AppController
         if ($this->request->is('post')) {
             $this->Flash->error(__d('crowd', 'The e-mail address, user name or password is not correct.'));
         }
-
         $this->set('remember', is_string(Configure::read('Crowd.remember.cookie')));
 
         return null;
@@ -83,5 +98,173 @@ class AccountController extends AppController
         }
 
         return $this->redirect((string)Configure::read('Crowd.account.logoutRedirect', '/'));
+    }
+
+    /**
+     * Registration, when `Crowd.registration.mode` is 'open' or 'both'.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function register(): ?Response
+    {
+        if (!CrowdPlugin::registrationOpen()) {
+            throw new NotFoundException();
+        }
+        $user = $this->Users->newEmptyEntity();
+
+        if ($this->request->is('post')) {
+            $user = $this->Users->register((array)$this->request->getData());
+            if (!$user->hasErrors()) {
+                if ($user->status === User::STATUS_PENDING) {
+                    $this->send('confirmEmail', $user, Token::CONFIRM_EMAIL);
+                    $this->Flash->success(__d(
+                        'crowd',
+                        'Almost done: we sent you an e-mail. Open its link to confirm your address.',
+                    ));
+                } else {
+                    $this->Flash->success(__d('crowd', 'Your account is ready. Please sign in.'));
+                }
+
+                return $this->redirect(['action' => 'login']);
+            }
+            $this->Flash->error(__d('crowd', 'Please check your entries.'));
+        }
+        $this->set('user', $user);
+
+        return null;
+    }
+
+    /**
+     * Link from the confirmation e-mail: activate the account.
+     *
+     * @param string $token Plain token
+     * @return \Cake\Http\Response|null
+     */
+    public function confirm(string $token): ?Response
+    {
+        $this->request->allowMethod(['get']);
+        $found = $this->Tokens->findValid($token, Token::CONFIRM_EMAIL);
+        if ($found === null || $found->user->status !== User::STATUS_PENDING) {
+            $this->Flash->error(__d('crowd', 'This link is not valid any more.'));
+
+            return $this->redirect(['action' => 'login']);
+        }
+
+        $this->Users->updateAll(['status' => User::STATUS_ACTIVE], ['id' => $found->user_id]);
+        $this->Tokens->useUp($found);
+        $this->Flash->success(__d('crowd', 'Your e-mail address is confirmed. Please sign in.'));
+
+        return $this->redirect(['action' => 'login']);
+    }
+
+    /**
+     * "Forgot password": sends a reset link to active users. The answer is
+     * the same whether the address exists or not.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function forgot(): ?Response
+    {
+        if ($this->request->is('post')) {
+            $email = trim((string)$this->request->getData('email'));
+            /** @var \Crowd\Model\Entity\User|null $user */
+            $user = $email === '' ? null : $this->Users->find('active')->where(['Users.email' => $email])->first();
+            if ($user !== null) {
+                $this->send('passwordReset', $user, Token::PASSWORD_RESET);
+            }
+            $this->Flash->success(__d(
+                'crowd',
+                'If the address belongs to an account, we sent a link to choose a new password.',
+            ));
+
+            return $this->redirect(['action' => 'login']);
+        }
+
+        return null;
+    }
+
+    /**
+     * Link from the reset e-mail: choose a new password.
+     *
+     * @param string $token Plain token
+     * @return \Cake\Http\Response|null
+     */
+    public function reset(string $token): ?Response
+    {
+        return $this->choosePassword($token, Token::PASSWORD_RESET);
+    }
+
+    /**
+     * Link from the invitation: choose a password (and a name), which
+     * activates the account and signs the user in.
+     *
+     * @param string $token Plain token
+     * @return \Cake\Http\Response|null
+     */
+    public function accept(string $token): ?Response
+    {
+        return $this->choosePassword($token, Token::INVITATION);
+    }
+
+    /**
+     * Shared form of `reset` and `accept`.
+     *
+     * @param string $token Plain token
+     * @param string $type Token type
+     * @return \Cake\Http\Response|null
+     */
+    protected function choosePassword(string $token, string $type): ?Response
+    {
+        $found = $this->Tokens->findValid($token, $type);
+        $expected = $type === Token::INVITATION ? User::STATUS_PENDING : User::STATUS_ACTIVE;
+        if ($found === null || $found->user->status !== $expected) {
+            $this->Flash->error(__d('crowd', 'This link is not valid any more.'));
+
+            return $this->redirect(['action' => $type === Token::INVITATION ? 'login' : 'forgot']);
+        }
+        $user = $found->user;
+
+        if ($this->request->is(['post', 'put'])) {
+            $fields = $type === Token::INVITATION ? ['password', 'name'] : ['password'];
+            $user = $this->Users->patchEntity($user, (array)$this->request->getData(), [
+                'validate' => 'password',
+                'fields' => $fields,
+            ]);
+            if ($type === Token::INVITATION) {
+                $user->status = User::STATUS_ACTIVE;
+            }
+            if ($this->Users->save($user)) {
+                $this->Tokens->useUp($found);
+                if ($type === Token::INVITATION) {
+                    $this->Authentication->setIdentity($user);
+                    $this->Users->recordLogin($user);
+                    $this->Flash->success(__d('crowd', 'Welcome! Your account is ready.'));
+
+                    return $this->redirect((string)Configure::read('Crowd.account.loginRedirect', '/'));
+                }
+                $this->Flash->success(__d('crowd', 'Your new password is set. Please sign in.'));
+
+                return $this->redirect(['action' => 'login']);
+            }
+            $this->Flash->error(__d('crowd', 'Please check your entries.'));
+        }
+
+        $this->set(['user' => $user, 'invitation' => $type === Token::INVITATION]);
+        $this->viewBuilder()->setTemplate('choose_password');
+
+        return null;
+    }
+
+    /**
+     * Issue a token and send the e-mail with its link.
+     *
+     * @param string $action Mailer action
+     * @param \Crowd\Model\Entity\User $user Recipient
+     * @param string $type Token type
+     * @return void
+     */
+    protected function send(string $action, User $user, string $type): void
+    {
+        (new UserMailer())->send($action, [$user, $this->Tokens->issue($user, $type)]);
     }
 }

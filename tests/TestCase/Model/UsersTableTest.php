@@ -10,7 +10,7 @@ use Crowd\Model\Table\UsersTable;
 
 class UsersTableTest extends TestCase
 {
-    protected array $fixtures = ['plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers'];
+    protected array $fixtures = ['plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers', 'plugin.Crowd.Tokens'];
 
     protected UsersTable $Users;
 
