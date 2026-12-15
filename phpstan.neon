@@ -4,9 +4,3 @@ parameters:
         - src
     bootstrapFiles:
         - tests/bootstrap.php
-    ignoreErrors:
-        # Croute is optional: without it (CI) its interface is unknown.
-        -
-            identifier: class.notFound
-            path: src/Integration/CrouteVisibilityChecker.php
-            reportUnmatched: false

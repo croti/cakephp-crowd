@@ -1,0 +1,618 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de_DE\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The e-mail address, user name or password is not correct."
+msgstr "E-Mail-Adresse, Benutzername oder Passwort stimmen nicht."
+
+msgid "After several failed attempts an account is locked for a while. \"Forgot password\" unlocks it."
+msgstr "Nach mehreren Fehlversuchen wird ein Konto eine Weile gesperrt. „Passwort vergessen“ hebt die Sperre auf."
+
+msgid "You are signed out."
+msgstr "Sie sind abgemeldet."
+
+msgid "Almost done: we sent you an e-mail. Open its link to confirm your address."
+msgstr "Fast geschafft: Wir haben Ihnen eine E-Mail geschickt. Öffnen Sie den Link darin, um Ihre Adresse zu bestätigen."
+
+msgid "Your account is ready. Please sign in."
+msgstr "Ihr Konto ist eingerichtet. Bitte melden Sie sich an."
+
+msgid "Please check your entries."
+msgstr "Bitte prüfen Sie Ihre Eingaben."
+
+msgid "This link is not valid any more."
+msgstr "Dieser Link ist nicht mehr gültig."
+
+msgid "Your e-mail address is confirmed. Please sign in."
+msgstr "Ihre E-Mail-Adresse ist bestätigt. Bitte melden Sie sich an."
+
+msgid "If the address belongs to an account, we sent a link to choose a new password."
+msgstr "Falls die Adresse zu einem Konto gehört, haben wir einen Link für ein neues Passwort geschickt."
+
+msgid "Welcome! Your account is ready."
+msgstr "Willkommen! Ihr Konto ist eingerichtet."
+
+msgid "Your new password is set. Please sign in."
+msgstr "Ihr neues Passwort ist gesetzt. Bitte melden Sie sich an."
+
+msgid "This record belongs to someone else."
+msgstr "Dieser Datensatz gehört jemand anderem."
+
+msgid "The permissions are saved."
+msgstr "Die Rechte sind gespeichert."
+
+msgid "App"
+msgstr "App"
+
+msgid "The role {0} is created."
+msgstr "Die Rolle {0} ist angelegt."
+
+msgid "Nobody else would be a super user any more."
+msgstr "Dann wäre niemand mehr Superuser."
+
+msgid "The role {0} is saved."
+msgstr "Die Rolle {0} ist gespeichert."
+
+msgid "The role {0} is deleted."
+msgstr "Die Rolle {0} ist gelöscht."
+
+msgid "Only super users may change super roles."
+msgstr "Nur Superuser dürfen Superrollen ändern."
+
+msgid "The user {0} is created."
+msgstr "Der Benutzer {0} ist angelegt."
+
+msgid "The invitation to {0} is sent."
+msgstr "Die Einladung an {0} ist verschickt."
+
+msgid "The user {0} is saved."
+msgstr "Der Benutzer {0} ist gespeichert."
+
+msgid "This is the last active super user."
+msgstr "Das ist der letzte aktive Superuser."
+
+msgid "{0} is blocked and signed out."
+msgstr "{0} ist gesperrt und abgemeldet."
+
+msgid "{0} may sign in again."
+msgstr "{0} kann sich wieder anmelden."
+
+msgid "The user {0} is deleted."
+msgstr "Der Benutzer {0} ist gelöscht."
+
+msgid "Unblock the user first."
+msgstr "Entsperren Sie den Benutzer zuerst."
+
+msgid "The invitation is sent again."
+msgstr "Die Einladung ist erneut verschickt."
+
+msgid "The confirmation link is sent again."
+msgstr "Der Bestätigungslink ist erneut verschickt."
+
+msgid "A link to set a new password is sent."
+msgstr "Ein Link für ein neues Passwort ist verschickt."
+
+msgid "Only active users can be impersonated."
+msgstr "Nur als aktive Benutzer kann man sich anmelden."
+
+msgid "Impersonation is not possible right now. Reload the page and try again."
+msgstr "„Anmelden als“ ist gerade nicht möglich. Laden Sie die Seite neu und versuchen Sie es noch einmal."
+
+msgid "You see the site as {0} now. Your profile page leads back."
+msgstr "Sie sehen die Seite jetzt als {0}. Über Ihr Profil kommen Sie zurück."
+
+msgid "You cannot do this to yourself."
+msgstr "Das geht nicht mit dem eigenen Konto."
+
+msgid "Only super users may change super users."
+msgstr "Nur Superuser dürfen Superuser ändern."
+
+msgid "Please enter your current password to change the e-mail address."
+msgstr "Bitte geben Sie Ihr aktuelles Passwort ein, um die E-Mail-Adresse zu ändern."
+
+msgid "Your profile is saved."
+msgstr "Ihr Profil ist gespeichert."
+
+msgid "You are yourself again."
+msgstr "Sie sind wieder Sie selbst."
+
+msgid "The current password is not correct."
+msgstr "Das aktuelle Passwort stimmt nicht."
+
+msgid "Your password is changed."
+msgstr "Ihr Passwort ist geändert."
+
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgid "Signed in as this user"
+msgstr "Angemeldet als dieser Benutzer"
+
+msgid "Back to my account"
+msgstr "Zurück zu meinem Konto"
+
+msgid "Your profile"
+msgstr "Ihr Profil"
+
+msgid "Users and permissions"
+msgstr "Benutzer und Rechte"
+
+msgid "You are invited"
+msgstr "Sie sind eingeladen"
+
+msgid "Reset your password"
+msgstr "Passwort zurücksetzen"
+
+msgid "Confirm your e-mail address"
+msgstr "E-Mail-Adresse bestätigen"
+
+msgid "Signed in"
+msgstr "Angemeldet"
+
+msgid "Sign-in failed"
+msgstr "Anmeldung fehlgeschlagen"
+
+msgid "Signed out"
+msgstr "Abgemeldet"
+
+msgid "Registered"
+msgstr "Registriert"
+
+msgid "E-mail confirmed"
+msgstr "E-Mail bestätigt"
+
+msgid "Password reset"
+msgstr "Passwort zurückgesetzt"
+
+msgid "Invited"
+msgstr "Eingeladen"
+
+msgid "Invitation accepted"
+msgstr "Einladung angenommen"
+
+msgid "Profile changed"
+msgstr "Profil geändert"
+
+msgid "Password changed"
+msgstr "Passwort geändert"
+
+msgid "User created"
+msgstr "Benutzer angelegt"
+
+msgid "User changed"
+msgstr "Benutzer geändert"
+
+msgid "User blocked"
+msgstr "Benutzer gesperrt"
+
+msgid "User unblocked"
+msgstr "Benutzer entsperrt"
+
+msgid "User deleted"
+msgstr "Benutzer gelöscht"
+
+msgid "Locked after failed sign-ins"
+msgstr "Nach Fehlversuchen gesperrt"
+
+msgid "Lock lifted"
+msgstr "Sperre aufgehoben"
+
+msgid "Link sent"
+msgstr "Link verschickt"
+
+msgid "Role created"
+msgstr "Rolle angelegt"
+
+msgid "Role changed"
+msgstr "Rolle geändert"
+
+msgid "Role deleted"
+msgstr "Rolle gelöscht"
+
+msgid "Permissions changed"
+msgstr "Rechte geändert"
+
+msgid "Signed in as user"
+msgstr "Als Benutzer angemeldet"
+
+msgid "Back from user"
+msgstr "Zurück vom Benutzer"
+
+msgid "Use small letters, digits, dashes and underscores only."
+msgstr "Nur Kleinbuchstaben, Ziffern, Binde- und Unterstriche."
+
+msgid "This alias is already in use."
+msgstr "Dieser Kurzname ist schon vergeben."
+
+msgid "Please enter a valid e-mail address."
+msgstr "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+
+msgid "Use letters, digits, dots, dashes and underscores only."
+msgstr "Nur Buchstaben, Ziffern, Punkte, Binde- und Unterstriche."
+
+msgid "The user name must not contain \"@\"."
+msgstr "Der Benutzername darf kein „@“ enthalten."
+
+msgid "Please enter a password."
+msgstr "Bitte geben Sie ein Passwort ein."
+
+msgid "Please repeat the password."
+msgstr "Bitte wiederholen Sie das Passwort."
+
+msgid "The passwords do not match."
+msgstr "Die Passwörter stimmen nicht überein."
+
+msgid "This e-mail address is already in use."
+msgstr "Diese E-Mail-Adresse wird schon verwendet."
+
+msgid "This user name is already taken."
+msgstr "Dieser Benutzername ist schon vergeben."
+
+msgid "The password needs at least {0} characters."
+msgstr "Das Passwort braucht mindestens {0} Zeichen."
+
+msgid "The password needs a digit."
+msgstr "Das Passwort braucht eine Ziffer."
+
+msgid "The password needs upper- and lower-case letters."
+msgstr "Das Passwort braucht Groß- und Kleinbuchstaben."
+
+msgid "The password needs a character that is neither letter nor digit."
+msgstr "Das Passwort braucht ein Zeichen, das weder Buchstabe noch Ziffer ist."
+
+msgid "This password is too common. Please choose another one."
+msgstr "Dieses Passwort ist zu verbreitet. Bitte wählen Sie ein anderes."
+
+msgid "The password must not contain your e-mail address, user name or name."
+msgstr "Das Passwort darf weder Ihre E-Mail-Adresse noch Ihren Benutzernamen oder Namen enthalten."
+
+msgid "a digit"
+msgstr "einer Ziffer"
+
+msgid "upper- and lower-case letters"
+msgstr "Groß- und Kleinbuchstaben"
+
+msgid "a special character"
+msgstr "einem Sonderzeichen"
+
+msgid "At least {0} characters."
+msgstr "Mindestens {0} Zeichen."
+
+msgid "At least {0} characters, with {1}."
+msgstr "Mindestens {0} Zeichen, mit {1}."
+
+msgid "Welcome"
+msgstr "Willkommen"
+
+msgid "Choose a new password"
+msgstr "Neues Passwort wählen"
+
+msgid "Choose a password for {0}."
+msgstr "Wählen Sie ein Passwort für {0}."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "New password"
+msgstr "Neues Passwort"
+
+msgid "Repeat password"
+msgstr "Passwort wiederholen"
+
+msgid "Create account"
+msgstr "Konto anlegen"
+
+msgid "Save password"
+msgstr "Passwort speichern"
+
+msgid "Forgot your password?"
+msgstr "Passwort vergessen?"
+
+msgid "We send you a link to choose a new one."
+msgstr "Wir schicken Ihnen einen Link, um ein neues zu wählen."
+
+msgid "E-mail address"
+msgstr "E-Mail-Adresse"
+
+msgid "Send link"
+msgstr "Link senden"
+
+msgid "Back to sign-in"
+msgstr "Zurück zur Anmeldung"
+
+msgid "With your e-mail address or user name."
+msgstr "Mit Ihrer E-Mail-Adresse oder Ihrem Benutzernamen."
+
+msgid "E-mail or user name"
+msgstr "E-Mail oder Benutzername"
+
+msgid "Password"
+msgstr "Passwort"
+
+msgid "Stay signed in"
+msgstr "Angemeldet bleiben"
+
+msgid "Create an account"
+msgstr "Konto anlegen"
+
+msgid "Already registered?"
+msgstr "Schon registriert?"
+
+msgid "Log"
+msgstr "Protokoll"
+
+msgid "yes"
+msgstr "ja"
+
+msgid "no"
+msgstr "nein"
+
+msgid "Search"
+msgstr "Suche"
+
+msgid "Who, target or IP address"
+msgstr "Wer, Ziel oder IP-Adresse"
+
+msgid "Event"
+msgstr "Ereignis"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Filter"
+msgstr "Filtern"
+
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Who"
+msgstr "Wer"
+
+msgid "Target"
+msgstr "Ziel"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "IP address"
+msgstr "IP-Adresse"
+
+msgid "Nothing logged yet."
+msgstr "Noch nichts protokolliert."
+
+msgid "Permissions"
+msgstr "Rechte"
+
+msgid "Tick what each role may open. \"All actions\" also covers actions added later."
+msgstr "Haken Sie an, was jede Rolle öffnen darf. „Alle Aktionen“ gilt auch für später hinzukommende."
+
+msgid "Super roles may open everything: {0}."
+msgstr "Superrollen dürfen alles: {0}."
+
+msgid "Role"
+msgstr "Rolle"
+
+msgid "All roles"
+msgstr "Alle Rollen"
+
+msgid "Show"
+msgstr "Anzeigen"
+
+msgid "Create a role first; super roles need no permissions."
+msgstr "Legen Sie zuerst eine Rolle an; Superrollen brauchen keine Rechte."
+
+msgid "Roles"
+msgstr "Rollen"
+
+msgid "Action"
+msgstr "Aktion"
+
+msgid "all actions"
+msgstr "alle Aktionen"
+
+msgid "{0}: all actions of {1}"
+msgstr "{0}: alle Aktionen von {1}"
+
+msgid "… also on records of others"
+msgstr "… auch für Datensätze anderer"
+
+msgid "own records"
+msgstr "eigene Datensätze"
+
+msgid "open to everybody"
+msgstr "für alle offen"
+
+msgid "open to everybody signed in"
+msgstr "für alle Angemeldeten offen"
+
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+msgid "Save permissions"
+msgstr "Rechte speichern"
+
+msgid "New role"
+msgstr "Neue Rolle"
+
+msgid "Alias"
+msgstr "Kurzname"
+
+msgid "Short name for code and the command line, e.g. \"editor\"."
+msgstr "Für Code und Kommandozeile, z. B. „editor“."
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Super role: may do everything, without the matrix"
+msgstr "Superrolle: darf alles, ohne Rechtematrix"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Users"
+msgstr "Benutzer"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "may do everything"
+msgstr "darf alles"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete the role \"{0}\"? Its users lose its permissions."
+msgstr "Die Rolle „{0}“ löschen? Ihre Benutzer verlieren deren Rechte."
+
+msgid "There are no roles yet."
+msgstr "Es gibt noch keine Rollen."
+
+msgid "New user"
+msgstr "Neuer Benutzer"
+
+msgid "User name"
+msgstr "Benutzername"
+
+msgid "Optional; to sign in instead of the e-mail address."
+msgstr "Optional; zum Anmelden statt der E-Mail-Adresse."
+
+msgid "Leave empty to keep the password."
+msgstr "Leer lassen, um das Passwort zu behalten."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Pending"
+msgstr "Ausstehend"
+
+msgid "Blocked"
+msgstr "Gesperrt"
+
+msgid "Locked until"
+msgstr "Gesperrt bis"
+
+msgid "Unlock"
+msgstr "Entsperren"
+
+msgid "Last sign-in"
+msgstr "Letzte Anmeldung"
+
+msgid "Created"
+msgstr "Angelegt"
+
+msgid "Send password link"
+msgstr "Passwort-Link senden"
+
+msgid "Send invitation again"
+msgstr "Einladung erneut senden"
+
+msgid "Send confirmation again"
+msgstr "Bestätigung erneut senden"
+
+msgid "Sign in as this user"
+msgstr "Als dieser Benutzer anmelden"
+
+msgid "Unblock"
+msgstr "Entsperren"
+
+msgid "Block"
+msgstr "Sperren"
+
+msgid "Delete {0} for good?"
+msgstr "{0} endgültig löschen?"
+
+msgid "Recent activity"
+msgstr "Letzte Aktivität"
+
+msgid "Invite"
+msgstr "Einladen"
+
+msgid "Name, user name or e-mail"
+msgstr "Name, Benutzername oder E-Mail"
+
+msgid "Since"
+msgstr "Seit"
+
+msgid "Locked"
+msgstr "Gesperrt"
+
+msgid "No users found."
+msgstr "Keine Benutzer gefunden."
+
+msgid "The person gets an e-mail with a link to choose a password."
+msgstr "Die Person bekommt eine E-Mail mit einem Link, um ein Passwort zu wählen."
+
+msgid "Optional; they can change it."
+msgstr "Optional; die Person kann ihn ändern."
+
+msgid "Send invitation"
+msgstr "Einladung senden"
+
+msgid "You are signed in as {0}."
+msgstr "Sie sind als {0} angemeldet."
+
+msgid "Optional; you can sign in with it instead of the e-mail address."
+msgstr "Optional; damit können Sie sich statt mit der E-Mail-Adresse anmelden."
+
+msgid "Current password"
+msgstr "Aktuelles Passwort"
+
+msgid "Only needed for a new e-mail address."
+msgstr "Nur für eine neue E-Mail-Adresse nötig."
+
+msgid "Change password"
+msgstr "Passwort ändern"
+
+msgid "Repeat new password"
+msgstr "Neues Passwort wiederholen"
+
+msgid "Pages"
+msgstr "Seiten"
+
+msgid "{{start}}–{{end}} of {{count}}"
+msgstr "{{start}}–{{end}} von {{count}}"
+
+msgid "Hello {0},"
+msgstr "Hallo {0},"
+
+msgid "Thank you for signing up. Confirm your e-mail address with this link:"
+msgstr "danke für Ihre Registrierung. Bestätigen Sie Ihre E-Mail-Adresse mit diesem Link:"
+
+msgid "Confirm e-mail address"
+msgstr "E-Mail-Adresse bestätigen"
+
+msgid "If you did not sign up, ignore this e-mail."
+msgstr "Wenn Sie sich nicht registriert haben, ignorieren Sie diese E-Mail."
+
+msgid "You are invited to sign up. Choose your password with this link:"
+msgstr "Sie sind eingeladen. Wählen Sie Ihr Passwort mit diesem Link:"
+
+msgid "Accept invitation"
+msgstr "Einladung annehmen"
+
+msgid "The link is valid for a limited time. If you did not expect this e-mail, ignore it."
+msgstr "Der Link gilt nur begrenzte Zeit. Wenn Sie diese E-Mail nicht erwartet haben, ignorieren Sie sie."
+
+msgid "Somebody asked to reset the password of your account. Choose a new one with this link:"
+msgstr "Jemand möchte das Passwort Ihres Kontos zurücksetzen. Wählen Sie ein neues mit diesem Link:"
+
+msgid "The link works once and only for a short time. If you did not ask for it, ignore this e-mail; your password stays as it is."
+msgstr "Der Link funktioniert einmal und nur kurze Zeit. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail; Ihr Passwort bleibt, wie es ist."
+
+msgid "Sign out"
+msgstr "Abmelden"

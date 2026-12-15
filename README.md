@@ -4,12 +4,10 @@ User management for CakePHP 5: sign-in, roles and a permission matrix read from 
 
 Crowd runs on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx) its pages take the theme's look; with [Croute](https://github.com/croti/cakephp-croute) menus hide what a user may not open.
 
-> Work in progress. Done: sign-in, "stay signed in", registration and invitations, password reset, profile, roles and the permission matrix, management pages, log, lockout, password rules, own records, Cronyx and Croute integration. Next: German translation, release.
-
 ## Requirements
 
 - PHP 8.2 or newer
-- CakePHP 5.2 or newer
+- CakePHP 5.2.8 or newer
 - `cakephp/migrations` to create the tables
 
 ## Installation
@@ -249,6 +247,21 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
 ```
 
 The "stay signed in" cookie is encrypted with your app's security salt.
+
+## Translations
+
+All texts of the plugin, e-mails included, are in English and run through `__d('crowd', …)`. A German translation is bundled (`resources/locales/de_DE/crowd.po`); it is used when the app's locale is `de_DE`.
+
+To translate into another language, translate a copy of `resources/locales/crowd.pot` and save it as `resources/locales/<locale>/crowd.po` in your app. A file there takes precedence over the plugin's own, so the same way replaces the German texts.
+
+## Development
+
+```bash
+composer install
+composer check      # coding standard, PHPStan and PHPUnit
+```
+
+Croute is a development dependency, so the tests of the menu integration run too. GitHub Actions runs the tests on PHP 8.2 to 8.4, once with the lowest allowed dependencies, and checks the coding standard and PHPStan (level 8).
 
 ## License
 
