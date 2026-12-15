@@ -60,6 +60,27 @@ return [
     // Authentication. Crowd adds the middleware itself; set to false when
     // your app sets up cakephp/authentication on its own.
     'middleware' => true,
+
+    // Permissions: every request is checked against the matrix of the
+    // user's roles. Everything not allowed is denied; guests go to the
+    // sign-in page, signed-in users get "403 Forbidden".
+    // false = no checks (only authentication).
+    'authorization' => true,
+    // Who may open what without the matrix. Patterns of
+    // "[Plugin.][Prefix/]Controller::action"; * matches any text:
+    // 'Pages::*', 'Blog::view', 'Shop.*'. The attributes #[PublicAccess]
+    // and #[SignedIn] on controllers and actions do the same.
+    'access' => [
+        'public' => ['Crowd.Account::*', 'DebugKit.*'],
+        'signedIn' => ['Crowd.Profile::*'],
+    ],
+    // Plugins whose controllers are left out of the matrix.
+    'discovery' => [
+        'exclude' => ['DebugKit', 'Bake', 'Migrations'],
+    ],
+    // Cache config for the matrix; false = no cache. '_crowd_' is set up
+    // by Crowd (files in tmp/cache/crowd).
+    'cache' => '_crowd_',
     // Users sign in with their e-mail address or their user name.
     'identityFields' => ['email', 'username'],
     // "Stay signed in": cookie name and lifetime; false switches it off.

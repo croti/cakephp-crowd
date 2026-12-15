@@ -4,7 +4,7 @@ User management for CakePHP 5: sign-in, roles and a permission matrix read from 
 
 Crowd runs on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx) its pages take the theme's look; with [Croute](https://github.com/croti/cakephp-croute) menus hide what a user may not open.
 
-> Work in progress. Done: sign-in, "stay signed in", registration and invitations, password reset, profile. Next: roles and the permission matrix, the management pages.
+> Work in progress. Done: sign-in, "stay signed in", registration and invitations, password reset, profile, roles and the permission matrix. Next: the management pages.
 
 ## Requirements
 
@@ -56,16 +56,74 @@ Links work once and expire (`Crowd.tokens`: invitation 7 days, password reset 1 
 
 E-mails go through the app's mailer profile (`Crowd.email.profile`, default `default`), as text and HTML. Set `App.fullBaseUrl` so that `crowd invite` on the command line builds correct links.
 
-## Requiring sign-in
+## Access and permissions
 
-To require a signed-in user, load the component in your controllers as usual with cakephp/authentication:
+Crowd checks every request. **Everything is closed by default**: an action is open to a user only when one of these says so, checked in this order:
+
+1. **Public**: anyone, signed in or not. Listed in `Crowd.access.public`, or marked `#[PublicAccess]`.
+2. **Signed in**: any signed-in user. Listed in `Crowd.access.signedIn`, or marked `#[SignedIn]`.
+3. **Super role**: may open everything.
+4. **The matrix**: a role of the user has a permission for the action.
+
+Guests who may not open a page are sent to the sign-in page and come back after signing in; signed-in users get a 403 error.
 
 ```php
-$this->loadComponent('Authentication.Authentication');
-$this->Authentication->allowUnauthenticated(['index', 'view']);
+'Crowd' => [
+    'access' => [
+        'public' => ['Pages::*', 'Articles::index', 'Articles::view', 'Crowd.Account::*', 'DebugKit.*'],
+        'signedIn' => ['Crowd.Profile::*', 'Dashboard::index'],
+    ],
+],
 ```
 
-The signed-in user is a `Crowd\Model\Entity\User`: `$this->Authentication->getIdentity()`, or `$this->request->getAttribute('identity')`.
+Entries are `[Plugin.][Prefix/]Controller::action`; `*` matches anything (`Admin/*`, `Blog.*`). Or mark controllers and actions in code:
+
+```php
+use Crowd\Attribute\PublicAccess;
+use Crowd\Attribute\SignedIn;
+
+#[PublicAccess]
+class PagesController extends AppController {}
+
+class ArticlesController extends AppController
+{
+    #[SignedIn]
+    public function mine() {}
+}
+```
+
+### Roles and the matrix
+
+```bash
+bin/cake crowd role add editor "Editor"
+bin/cake crowd role assign editor ann@example.com
+bin/cake crowd permissions                                   # every action and who may open it
+bin/cake crowd permissions allow editor "Admin/Articles::*"
+bin/cake crowd permissions deny editor "Admin/Articles::delete"
+bin/cake crowd permissions prune                             # drop permissions for actions that no longer exist
+```
+
+Crowd reads the actions from your controllers (app and plugins, except those in `Crowd.discovery.exclude`), so new actions show up without a sync step. A permission `Resource::*` covers all actions of a controller. Permissions are cached in the `_crowd_` cache config and cleared whenever they change.
+
+### In templates
+
+Load the helper in `AppView::initialize()`: `$this->addHelper('Crowd.User');`
+
+```php
+<?php if ($this->User->isLoggedIn()): ?>
+    Hello <?= h($this->User->get('display_name')) ?>
+<?php endif ?>
+
+<?php if ($this->User->can(['prefix' => 'Admin', 'controller' => 'Articles', 'action' => 'edit'])): ?>
+    …
+<?php endif ?>
+<?php if ($this->User->can('/admin/articles')): ?> … <?php endif ?>
+<?php if ($this->User->hasRole('editor')): ?> … <?php endif ?>
+```
+
+The signed-in user is a `Crowd\Model\Entity\User`: `$this->request->getAttribute('identity')->getOriginalData()`.
+
+Set `'authorization' => false` to skip all of this and only use sign-in; then protect pages with cakephp/authentication's component as usual.
 
 ## Configuration
 
@@ -94,6 +152,10 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
         'manage' => null,
     ],
     'middleware' => true,            // false if your app sets up cakephp/authentication itself
+    'authorization' => true,         // false: sign-in only, no permission checks
+    'access' => ['public' => ['Crowd.Account::*', 'DebugKit.*'], 'signedIn' => ['Crowd.Profile::*']],
+    'discovery' => ['exclude' => ['DebugKit', 'Bake', 'Migrations']],
+    'cache' => '_crowd_',
     'identityFields' => ['email', 'username'],
     'remember' => ['cookie' => 'CrowdRemember', 'expires' => '+30 days'], // 'cookie' => false: no "stay signed in"
     'password' => ['minLength' => 8],

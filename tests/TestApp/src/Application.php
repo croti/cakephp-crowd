@@ -7,6 +7,7 @@ use Cake\Http\BaseApplication;
 use Cake\Http\Middleware\BodyParserMiddleware;
 use Cake\Http\MiddlewareQueue;
 use Cake\Routing\Middleware\RoutingMiddleware;
+use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
 use Crowd\CrowdPlugin;
 
@@ -33,5 +34,9 @@ class Application extends BaseApplication
     {
         $routes->connect('/secret', ['controller' => 'Pages', 'action' => 'secret']);
         $routes->connect('/open', ['controller' => 'Pages', 'action' => 'open']);
+        $routes->connect('/hidden', ['controller' => 'Pages', 'action' => 'hidden']);
+        $routes->prefix('Admin', function (RouteBuilder $routes): void {
+            $routes->fallbacks(DashedRoute::class);
+        });
     }
 }

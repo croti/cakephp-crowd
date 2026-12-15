@@ -112,6 +112,7 @@ I18n::setLocale('en_US');
 Cache::setConfig([
     '_cake_translations_' => ['className' => 'Array'],
     '_cake_model_' => ['className' => 'Array'],
+    '_crowd_' => ['className' => 'Array'],
 ]);
 
 ConnectionManager::setConfig('test', [

@@ -4,6 +4,9 @@ declare(strict_types=1);
 namespace Crowd;
 
 use Authentication\Middleware\AuthenticationMiddleware;
+use Authorization\Middleware\AuthorizationMiddleware;
+use Authorization\Middleware\RequestAuthorizationMiddleware;
+use Cake\Cache\Cache;
 use Cake\Console\CommandCollection;
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
@@ -15,8 +18,11 @@ use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
 use Cake\Utility\Security;
 use Crowd\Auth\CrowdAuthenticationProvider;
+use Crowd\Auth\CrowdAuthorizationProvider;
 use Crowd\Command\CreateAdminCommand;
 use Crowd\Command\InviteCommand;
+use Crowd\Command\PermissionsCommand;
+use Crowd\Command\RoleCommand;
 
 /**
  * Crowd user management plugin.
@@ -35,6 +41,15 @@ class CrowdPlugin extends BasePlugin
     public function bootstrap(PluginApplicationInterface $app): void
     {
         static::loadConfig();
+
+        if (Configure::read('Crowd.cache') === '_crowd_' && !Cache::getConfig('_crowd_')) {
+            Cache::setConfig('_crowd_', [
+                'className' => 'File',
+                'prefix' => 'crowd_',
+                'path' => CACHE . 'crowd' . DS,
+                'duration' => '+1 day',
+            ]);
+        }
     }
 
     /**
@@ -68,7 +83,8 @@ class CrowdPlugin extends BasePlugin
 
     /**
      * The authentication middleware, plus encryption for the "stay signed
-     * in" cookie. Switch off with `Crowd.middleware` = false.
+     * in" cookie, then the permission check of every request
+     * (`Crowd.authorization`). Switch all off with `Crowd.middleware` = false.
      *
      * @param \Cake\Http\MiddlewareQueue $middlewareQueue Queue
      */
@@ -82,7 +98,17 @@ class CrowdPlugin extends BasePlugin
             $middlewareQueue->add(new EncryptedCookieMiddleware([$cookie], Security::getSalt()));
         }
 
-        return $middlewareQueue->add(new AuthenticationMiddleware(new CrowdAuthenticationProvider()));
+        $middlewareQueue->add(new AuthenticationMiddleware(new CrowdAuthenticationProvider()));
+
+        if (Configure::read('Crowd.authorization')) {
+            $middlewareQueue
+                ->add(new AuthorizationMiddleware(new CrowdAuthorizationProvider()))
+                ->add(new RequestAuthorizationMiddleware([
+                    'unauthorizedHandler' => 'Crowd.GuestRedirect',
+                ]));
+        }
+
+        return $middlewareQueue;
     }
 
     /**
@@ -93,7 +119,9 @@ class CrowdPlugin extends BasePlugin
     {
         return $commands
             ->add('crowd create-admin', CreateAdminCommand::class)
-            ->add('crowd invite', InviteCommand::class);
+            ->add('crowd invite', InviteCommand::class)
+            ->add('crowd role', RoleCommand::class)
+            ->add('crowd permissions', PermissionsCommand::class);
     }
 
     /**

@@ -10,7 +10,7 @@ class CreateAdminCommandTest extends TestCase
 {
     use ConsoleIntegrationTestTrait;
 
-    protected array $fixtures = ['plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers', 'plugin.Crowd.Tokens'];
+    protected array $fixtures = ['plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers', 'plugin.Crowd.Tokens', 'plugin.Crowd.Permissions'];
 
     public function testCreatesASuperUser(): void
     {
