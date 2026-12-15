@@ -2,7 +2,15 @@
     "name": "croti/cakephp-crowd",
     "description": "Crowd: user management for CakePHP 5. Sign-in, invitations and registration, roles and a permission matrix read from your controllers.",
     "type": "cakephp-plugin",
-    "keywords": ["cakephp", "users", "authentication", "authorization", "login", "roles", "permissions"],
+    "keywords": [
+        "cakephp",
+        "users",
+        "authentication",
+        "authorization",
+        "login",
+        "roles",
+        "permissions"
+    ],
     "homepage": "https://github.com/croti/cakephp-crowd",
     "support": {
         "issues": "https://github.com/croti/cakephp-crowd/issues",
@@ -12,6 +20,7 @@
     "require": {
         "php": ">=8.2",
         "cakephp/authentication": "^4.0",
+        "cakephp/authorization": "^3.5",
         "cakephp/cakephp": "^5.2"
     },
     "require-dev": {
