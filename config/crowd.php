@@ -42,10 +42,14 @@ return [
         'from' => null,
     ],
 
-    // User management (phase 4). The path may lie in any area or none:
-    // '/admin/crowd', '/backend/users', '/crowd'. false = no routes.
+    // Management pages: users, roles, permissions, log. The path may lie in
+    // any area or none: '/admin/crowd', '/backend/users', '/crowd'.
+    // false = no routes. Who may open them is set in the permission matrix
+    // ("Crowd.Manage/Users::*" …); super roles may always.
     'manage' => [
         'path' => '/admin/crowd',
+        // Rows per page in the lists.
+        'limit' => 25,
     ],
 
     // Layouts. null = automatic: Cronyx's `login` and `admin` layouts when
@@ -81,6 +85,9 @@ return [
     // Cache config for the matrix; false = no cache. '_crowd_' is set up
     // by Crowd (files in tmp/cache/crowd).
     'cache' => '_crowd_',
+    // Log sign-ins, failed sign-ins and changes in the management pages
+    // (table crowd_log). Prune it with `bin/cake crowd log prune`.
+    'log' => true,
     // Users sign in with their e-mail address or their user name.
     'identityFields' => ['email', 'username'],
     // "Stay signed in": cookie name and lifetime; false switches it off.

@@ -7,6 +7,7 @@ use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
+use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
 use function Cake\I18n\__d;
@@ -62,7 +63,11 @@ class ProfileController extends AppController
                     'Please enter your current password to change the e-mail address.',
                 ));
             }
+            $changed = $user->getDirty();
             if (!$user->hasErrors() && $this->Users->save($user)) {
+                if ($changed !== []) {
+                    $this->logEvent(LogEntry::PROFILE_CHANGED, $user, $user->email, ['fields' => $changed]);
+                }
                 $this->Flash->success(__d('crowd', 'Your profile is saved.'));
 
                 return $this->redirect(['action' => 'index']);
@@ -70,8 +75,38 @@ class ProfileController extends AppController
             $this->Flash->error(__d('crowd', 'Please check your entries.'));
         }
         $this->set('user', $user);
+        $this->set('impersonating', $this->impersonating());
 
         return null;
+    }
+
+    /**
+     * Back from "sign in as" to one's own account (POST).
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function stopImpersonating(): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        if (!$this->impersonating()) {
+            return $this->redirect(['action' => 'index']);
+        }
+        $user = $this->Authentication->getIdentity()?->getOriginalData();
+        $this->Authentication->stopImpersonating();
+        $me = $this->Users->find('active')
+            ->where(['Users.id' => (int)$this->request->getSession()->read('Auth')])
+            ->first();
+        $this->logEvent(
+            LogEntry::IMPERSONATION_STOPPED,
+            $me instanceof User ? $me : null,
+            $user instanceof User ? $user->email : null,
+        );
+        $this->Flash->success(__d('crowd', 'You are yourself again.'));
+        $manage = Configure::read('Crowd.manage.path');
+
+        return $this->redirect(is_string($manage)
+            ? ['plugin' => 'Crowd', 'prefix' => 'Manage', 'controller' => 'Users', 'action' => 'index']
+            : (string)Configure::read('Crowd.account.loginRedirect', '/'));
     }
 
     /**
@@ -94,6 +129,7 @@ class ProfileController extends AppController
                 // Keep the session; other devices' "stay signed in" cookies
                 // stop working, as they include the old password hash.
                 $this->Authentication->setIdentity($user);
+                $this->logEvent(LogEntry::PASSWORD_CHANGED, $user, $user->email);
                 $this->Flash->success(__d('crowd', 'Your password is changed.'));
 
                 return $this->redirect(['action' => 'index']);

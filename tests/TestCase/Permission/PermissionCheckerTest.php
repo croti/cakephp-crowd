@@ -16,7 +16,7 @@ class PermissionCheckerTest extends TestCase
 {
     protected array $fixtures = [
         'plugin.Crowd.Users', 'plugin.Crowd.Roles', 'plugin.Crowd.RolesUsers',
-        'plugin.Crowd.Tokens', 'plugin.Crowd.Permissions',
+        'plugin.Crowd.Tokens', 'plugin.Crowd.Permissions', 'plugin.Crowd.Log',
     ];
 
     public function setUp(): void

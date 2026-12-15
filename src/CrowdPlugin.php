@@ -21,6 +21,7 @@ use Crowd\Auth\CrowdAuthenticationProvider;
 use Crowd\Auth\CrowdAuthorizationProvider;
 use Crowd\Command\CreateAdminCommand;
 use Crowd\Command\InviteCommand;
+use Crowd\Command\LogCommand;
 use Crowd\Command\PermissionsCommand;
 use Crowd\Command\RoleCommand;
 
@@ -55,6 +56,8 @@ class CrowdPlugin extends BasePlugin
     /**
      * Account pages at `Crowd.account.path`: /login, /logout, /register,
      * /password/forgot, /password/reset/…, /invitation/…, /profile.
+     * Management pages at `Crowd.manage.path`: /users, /roles,
+     * /permissions, /log.
      *
      * @param \Cake\Routing\RouteBuilder $routes Route builder
      * @return void
@@ -77,7 +80,21 @@ class CrowdPlugin extends BasePlugin
                     ->setPass(['token']);
                 $routes->connect('/profile', ['controller' => 'Profile', 'action' => 'index']);
                 $routes->connect('/profile/password', ['controller' => 'Profile', 'action' => 'password']);
+                $routes->connect('/impersonation/stop', ['controller' => 'Profile', 'action' => 'stopImpersonating']);
             });
+        }
+
+        $manage = Configure::read('Crowd.manage.path');
+        if (is_string($manage)) {
+            $routes->scope(
+                '/' . trim($manage, '/'),
+                ['plugin' => 'Crowd', 'prefix' => 'Manage'],
+                function (RouteBuilder $routes): void {
+                    $routes->setRouteClass(DashedRoute::class);
+                    $routes->connect('/', ['controller' => 'Users', 'action' => 'index']);
+                    $routes->fallbacks();
+                },
+            );
         }
     }
 
@@ -120,6 +137,7 @@ class CrowdPlugin extends BasePlugin
         return $commands
             ->add('crowd create-admin', CreateAdminCommand::class)
             ->add('crowd invite', InviteCommand::class)
+            ->add('crowd log', LogCommand::class)
             ->add('crowd role', RoleCommand::class)
             ->add('crowd permissions', PermissionsCommand::class);
     }

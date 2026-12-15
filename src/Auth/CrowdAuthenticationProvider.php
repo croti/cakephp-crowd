@@ -22,6 +22,12 @@ use Psr\Http\Message\ServerRequestInterface;
 class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterface
 {
     /**
+     * Session key of the real user while they impersonate another one
+     * (cakephp/authentication's default).
+     */
+    public const IMPERSONATOR_KEY = 'AuthImpersonate';
+
+    /**
      * @param \Psr\Http\Message\ServerRequestInterface $request Request
      * @return \Authentication\AuthenticationServiceInterface
      */

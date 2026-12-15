@@ -23,6 +23,7 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
  * @property array<\Crowd\Model\Entity\Role> $roles
+ * @property-read string $display_name Name, else user name, else e-mail address
  */
 class User extends Entity implements IdentityInterface
 {

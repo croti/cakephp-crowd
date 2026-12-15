@@ -15,6 +15,9 @@ use function Cake\I18n\__d;
  * @property \Cake\ORM\Association\BelongsToMany<\Crowd\Model\Table\UsersTable> $Users
  * @method \Crowd\Model\Entity\Role newEntity(array<string, mixed> $data, array<string, mixed> $options = [])
  * @method \Crowd\Model\Entity\Role saveOrFail(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $options = [])
+ * @method \Crowd\Model\Entity\Role newEmptyEntity()
+ * @method \Crowd\Model\Entity\Role get(mixed $primaryKey, array<string, mixed>|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
+ * @method \Crowd\Model\Entity\Role patchEntity(\Cake\Datasource\EntityInterface $entity, array<string, mixed> $data, array<string, mixed> $options = [])
  */
 class RolesTable extends Table
 {

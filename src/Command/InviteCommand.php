@@ -9,8 +9,10 @@ use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use Crowd\CrowdPlugin;
 use Crowd\Mailer\UserMailer;
+use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\Role;
 use Crowd\Model\Entity\Token;
+use Crowd\Model\Table\LogTable;
 
 /**
  * Invites a person by e-mail: they choose their password via the link.
@@ -100,6 +102,9 @@ class InviteCommand extends Command
         /** @var \Crowd\Model\Table\TokensTable $tokens */
         $tokens = $this->fetchTable('Crowd.Tokens');
         (new UserMailer())->send('invitation', [$user, $tokens->issue($user, Token::INVITATION)]);
+        $log = $this->fetchTable('Crowd.Log');
+        assert($log instanceof LogTable);
+        $log->record(LogEntry::INVITED, null, $user->email, ['via' => 'console']);
         $io->success(sprintf('Invited %s.', $user->email));
 
         return static::CODE_SUCCESS;

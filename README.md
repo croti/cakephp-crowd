@@ -4,7 +4,7 @@ User management for CakePHP 5: sign-in, roles and a permission matrix read from 
 
 Crowd runs on its own. With [Cronyx](https://github.com/croti/cakephp-cronyx) its pages take the theme's look; with [Croute](https://github.com/croti/cakephp-croute) menus hide what a user may not open.
 
-> Work in progress. Done: sign-in, "stay signed in", registration and invitations, password reset, profile, roles and the permission matrix. Next: the management pages.
+> Work in progress. Done: sign-in, "stay signed in", registration and invitations, password reset, profile, roles and the permission matrix, management pages, log. Next: lockout after failed sign-ins, password rules, Cronyx user menu, Croute menus that hide what a user may not open.
 
 ## Requirements
 
@@ -125,6 +125,32 @@ The signed-in user is a `Crowd\Model\Entity\User`: `$this->request->getAttribute
 
 Set `'authorization' => false` to skip all of this and only use sign-in; then protect pages with cakephp/authentication's component as usual.
 
+## Management pages
+
+At `Crowd.manage.path` (default `/admin/crowd`; any other path or area works, e.g. `/crowd`, `/backend/users`):
+
+| Page | What |
+|---|---|
+| Users | List with search and filters; create, invite, edit, block, delete; send the invitation, confirmation or password link again; *sign in as* the user |
+| Roles | Create, rename, delete; users and permissions per role |
+| Permissions | The matrix: every controller action against every role; one tick for "all actions" of a controller |
+| Log | Sign-ins, failed sign-ins and every change made here, with search |
+
+Super users may open everything. Give other roles parts of it in the matrix, e.g. `Crowd.Manage/Users::index` to see the user list, `Crowd.Manage/Users::*` for all of the user pages. Buttons for what a user may not do are hidden.
+
+Some rules hold for everybody: only super users change super users and hand out super roles; nobody blocks, deletes or signs in as themselves; the last active super user stays.
+
+*Sign in as* shows the site as the user sees it, with their permissions. Their profile page has the way back (a POST to `/impersonation/stop`); `$this->User->isImpersonating()` tells templates.
+
+With Cronyx the pages use its admin layout, without it a simple one of Crowd's (`Crowd.layouts.manage` sets another).
+
+The log keeps lines until you prune them:
+
+```bash
+bin/cake crowd log                    # the newest lines
+bin/cake crowd log prune --days 90    # delete older ones
+```
+
 ## Configuration
 
 Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's config.
@@ -144,7 +170,8 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
     'tokens' => ['invitation' => '+7 days', 'password_reset' => '+1 hour', 'confirm_email' => '+3 days'],
     'email' => ['profile' => 'default', 'from' => null],
     'manage' => [
-        'path' => '/admin/crowd',    // any area or none, e.g. '/crowd'
+        'path' => '/admin/crowd',    // any area or none, e.g. '/crowd'; false: no routes
+        'limit' => 25,               // rows per page
     ],
     'layouts' => [
         'account' => null,           // null: Cronyx's `login` layout if Cronyx is loaded, else Crowd's own
@@ -156,6 +183,7 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
     'access' => ['public' => ['Crowd.Account::*', 'DebugKit.*'], 'signedIn' => ['Crowd.Profile::*']],
     'discovery' => ['exclude' => ['DebugKit', 'Bake', 'Migrations']],
     'cache' => '_crowd_',
+    'log' => true,                   // false: no log
     'identityFields' => ['email', 'username'],
     'remember' => ['cookie' => 'CrowdRemember', 'expires' => '+30 days'], // 'cookie' => false: no "stay signed in"
     'password' => ['minLength' => 8],

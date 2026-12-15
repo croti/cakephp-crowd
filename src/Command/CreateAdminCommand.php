@@ -7,7 +7,10 @@ use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
+use Crowd\Model\Entity\LogEntry;
+use Crowd\Model\Entity\Role;
 use Crowd\Model\Entity\User;
+use Crowd\Model\Table\LogTable;
 
 /**
  * Creates a user with the super role, e.g. the first administrator.
@@ -80,6 +83,9 @@ class CreateAdminCommand extends Command
             return static::CODE_ERROR;
         }
 
+        $log = $this->fetchTable('Crowd.Log');
+        assert($log instanceof LogTable);
+        $log->record(LogEntry::USER_CREATED, null, $user->email, ['via' => 'console', 'roles' => Role::SUPER]);
         $io->success(sprintf('Created %s with the super role.', $user->email));
 
         return static::CODE_SUCCESS;

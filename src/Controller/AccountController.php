@@ -9,6 +9,7 @@ use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Crowd\CrowdPlugin;
 use Crowd\Mailer\UserMailer;
+use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\Token;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\TokensTable;
@@ -68,6 +69,7 @@ class AccountController extends AppController
                 $user = $this->Authentication->getIdentity()?->getOriginalData();
                 if ($user instanceof User) {
                     $this->Users->recordLogin($user);
+                    $this->logEvent(LogEntry::LOGIN, $user);
                 }
             }
             $target = $this->Authentication->getLoginRedirect()
@@ -77,6 +79,7 @@ class AccountController extends AppController
         }
 
         if ($this->request->is('post')) {
+            $this->logEvent(LogEntry::LOGIN_FAILED, null, trim((string)$this->request->getData('identity')));
             $this->Flash->error(__d('crowd', 'The e-mail address, user name or password is not correct.'));
         }
         $this->set('remember', is_string(Configure::read('Crowd.remember.cookie')));
@@ -93,6 +96,8 @@ class AccountController extends AppController
     {
         $this->request->allowMethod(['get', 'post']);
         if ($this->Authentication->getResult()?->isValid()) {
+            $user = $this->Authentication->getIdentity()?->getOriginalData();
+            $this->logEvent(LogEntry::LOGOUT, $user instanceof User ? $user : null);
             $this->Authentication->logout();
             $this->Flash->success(__d('crowd', 'You are signed out.'));
         }
@@ -115,6 +120,7 @@ class AccountController extends AppController
         if ($this->request->is('post')) {
             $user = $this->Users->register((array)$this->request->getData());
             if (!$user->hasErrors()) {
+                $this->logEvent(LogEntry::REGISTERED, null, $user->email);
                 if ($user->status === User::STATUS_PENDING) {
                     $this->send('confirmEmail', $user, Token::CONFIRM_EMAIL);
                     $this->Flash->success(__d(
@@ -152,6 +158,7 @@ class AccountController extends AppController
 
         $this->Users->updateAll(['status' => User::STATUS_ACTIVE], ['id' => $found->user_id]);
         $this->Tokens->useUp($found);
+        $this->logEvent(LogEntry::EMAIL_CONFIRMED, null, $found->user->email);
         $this->Flash->success(__d('crowd', 'Your e-mail address is confirmed. Please sign in.'));
 
         return $this->redirect(['action' => 'login']);
@@ -235,6 +242,11 @@ class AccountController extends AppController
             }
             if ($this->Users->save($user)) {
                 $this->Tokens->useUp($found);
+                $this->logEvent(
+                    $type === Token::INVITATION ? LogEntry::INVITATION_ACCEPTED : LogEntry::PASSWORD_RESET,
+                    $user,
+                    $user->email,
+                );
                 if ($type === Token::INVITATION) {
                     $this->Authentication->setIdentity($user);
                     $this->Users->recordLogin($user);

@@ -2,13 +2,25 @@
 /**
  * @var \Cake\View\View $this
  * @var \Crowd\Model\Entity\User $user
+ * @var bool $impersonating
  */
+use function Cake\Core\h;
 use function Cake\I18n\__d;
 
 $this->assign('title', __d('crowd', 'Your profile'));
 ?>
 <div class="crowd-profile" style="max-width: 36rem;">
     <?= $this->element('Crowd.crowd/page_title') ?>
+    <?php if (!empty($impersonating)) : ?>
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span><?= __d('crowd', 'You are signed in as {0}.', h($user->display_name)) ?></span>
+            <?= $this->Form->postLink(
+                __d('crowd', 'Back to my account'),
+                ['action' => 'stopImpersonating'],
+                ['class' => 'btn btn-sm btn-warning'],
+            ) ?>
+        </div>
+    <?php endif; ?>
     <div class="card mb-4">
         <div class="card-body">
             <?= $this->Form->create($user, ['class' => 'crowd-form']) ?>

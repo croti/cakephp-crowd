@@ -7,6 +7,7 @@ use Cake\Http\ServerRequest;
 use Cake\Routing\Exception\MissingRouteException;
 use Cake\Routing\Router;
 use Cake\View\Helper;
+use Crowd\Auth\CrowdAuthenticationProvider;
 use Crowd\Model\Entity\User;
 use Crowd\Permission\Action;
 use Crowd\Permission\PermissionChecker;
@@ -46,6 +47,20 @@ class UserHelper extends Helper
     public function isLoggedIn(): bool
     {
         return $this->user() !== null;
+    }
+
+    /**
+     * Whether someone else is signed in as this user ("sign in as" in the
+     * management pages). The way back: a POST to `/impersonation/stop`.
+     *
+     * @return bool
+     */
+    public function isImpersonating(): bool
+    {
+        $request = $this->getView()->getRequest();
+
+        return $this->user() !== null
+            && $request->getSession()->check(CrowdAuthenticationProvider::IMPERSONATOR_KEY);
     }
 
     /**

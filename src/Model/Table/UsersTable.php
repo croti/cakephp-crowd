@@ -221,6 +221,60 @@ class UsersTable extends Table
     }
 
     /**
+     * Active users with a super role, without one user.
+     *
+     * @param int|null $except User id to leave out
+     * @return int
+     */
+    public function superUserCount(?int $except = null): int
+    {
+        $query = $this->find()
+            ->where([$this->aliasField('status') => User::STATUS_ACTIVE])
+            ->matching('Roles', fn(SelectQuery $q): SelectQuery => $q->where(['Roles.is_super' => true]))
+            ->distinct([$this->aliasField('id')]);
+        if ($except !== null) {
+            $query->where([$this->aliasField('id') . ' !=' => $except]);
+        }
+
+        return $query->count();
+    }
+
+    /**
+     * Search for the user list: `q` (e-mail, user name, name), `status`, `role` (id).
+     *
+     * @param \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User> $query Query
+     * @param string|null $q Text
+     * @param string|null $status Status
+     * @param string|int|null $role Role id
+     * @return \Cake\ORM\Query\SelectQuery<\Crowd\Model\Entity\User>
+     */
+    public function findSearch(
+        SelectQuery $query,
+        ?string $q = null,
+        ?string $status = null,
+        int|string|null $role = null,
+    ): SelectQuery {
+        $query->contain(['Roles']);
+        if ($q !== null && trim($q) !== '') {
+            $like = '%' . trim($q) . '%';
+            $query->where(['OR' => [
+                $this->aliasField('email') . ' LIKE' => $like,
+                $this->aliasField('username') . ' LIKE' => $like,
+                $this->aliasField('name') . ' LIKE' => $like,
+            ]]);
+        }
+        if ($status !== null && $status !== '') {
+            $query->where([$this->aliasField('status') => $status]);
+        }
+        if ($role !== null && $role !== '') {
+            $roleId = (int)$role;
+            $query->innerJoinWith('Roles', fn(SelectQuery $q): SelectQuery => $q->where(['Roles.id' => $roleId]));
+        }
+
+        return $query;
+    }
+
+    /**
      * Note a successful sign-in.
      *
      * @param \Crowd\Model\Entity\User $user User
