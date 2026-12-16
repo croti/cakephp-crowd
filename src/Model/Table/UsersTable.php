@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Crowd\Model\Table;
 
 use Cake\Core\Configure;
+use Cake\Datasource\EntityInterface;
 use Cake\I18n\DateTime;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
@@ -12,6 +13,7 @@ use Cake\Validation\Validator;
 use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\User;
 use Crowd\Validation\PasswordRules;
+use Psr\Http\Message\UploadedFileInterface;
 use function Cake\I18n\__d;
 
 /**
@@ -245,6 +247,41 @@ class UsersTable extends Table
     }
 
     /**
+     * Changed fields of a patched user's profile, for the log: a new or
+     * removed picture counts as "avatar", an empty upload field not at all.
+     *
+     * @param \Crowd\Model\Entity\User $user Patched user
+     * @return list<string>
+     */
+    public function changedProfileFields(User $user): array
+    {
+        $profile = $user->profile ?? null;
+        if (!$profile instanceof EntityInterface) {
+            return [];
+        }
+        $changed = [];
+        foreach ($profile->getDirty() as $field) {
+            if ($field === 'avatar_file') {
+                $file = $profile->get($field);
+                if (!$file instanceof UploadedFileInterface || $file->getError() === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+                $field = 'avatar';
+            } elseif ($field === 'avatar_remove') {
+                if (!$profile->get($field) || !$profile->get('avatar')) {
+                    continue;
+                }
+                $field = 'avatar';
+            } elseif (in_array($field, ['user_id', 'id'], true)) {
+                continue;
+            }
+            $changed[] = $field;
+        }
+
+        return array_values(array_unique($changed));
+    }
+
+    /**
      * Active users with a super role, without one user.
      *
      * @param int|null $except User id to leave out
@@ -278,7 +315,7 @@ class UsersTable extends Table
         ?string $status = null,
         int|string|null $role = null,
     ): SelectQuery {
-        $query->contain(['Roles']);
+        $query->contain($this->withProfile(['Roles']));
         if ($q !== null && trim($q) !== '') {
             $like = '%' . trim($q) . '%';
             $query->where(['OR' => [

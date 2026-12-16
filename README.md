@@ -64,7 +64,7 @@ The app takes over in three steps, each on its own:
 ]]
 ```
 
-The element gets `$user` and names its fields `profile.<column>`: `$this->Form->control('profile.phone')`.
+The element gets `$user` and names its fields `profile.<column>`: `$this->Form->control('profile.phone')`. The user management shows the same element when editing a user, with `$manage` set to true (an administrator edits someone else's profile, e.g. to word a label differently).
 
 **2. Its own templates.** The form is put together from elements, to override one at a time in `templates/plugin/Crowd/element/crowd/profile/`: `account.php` (name, user name, e-mail), `details.php` (the profile fields), `section.php` (a card for each section, see below). `templates/plugin/Crowd/Profile/index.php` replaces the whole page.
 
@@ -103,6 +103,8 @@ EventManager::instance()->on('Crowd.Profile.sections', function (EventInterface 
     $event->setData('sections', $sections);
 });
 ```
+
+**In the user management.** Editing a user shows the profile below the account data: administrators see and change it, e.g. remove an unsuitable picture. Changed profile fields are logged with the user change (`profile: bio, avatar`). The list shows each user's picture. The sections and the `Crowd.Profile.*` events belong to the own profile page only.
 
 A public profile page is not part of Crowd yet.
 

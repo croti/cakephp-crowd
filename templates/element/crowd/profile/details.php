@@ -2,16 +2,19 @@
 /**
  * Fields of Crowd's profile table: picture and short text. With your own
  * profile table, point Crowd.profile.element to your own element; its
- * fields are named "profile.<column>".
+ * fields are named "profile.<column>". The user management shows it too,
+ * with `$manage` true (an administrator edits someone else's profile).
  *
  * @var \Cake\View\View $this
  * @var \Crowd\Model\Entity\User $user
+ * @var bool|null $manage
  */
 use Cake\Core\Configure;
 use Cake\I18n\Number;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
+$manage ??= false;
 $avatar = $user->avatarUrl();
 // Under an alias of its own: the app may have a "User" helper of its own.
 $users = $this->helpers()->has('CrowdUser')
@@ -41,6 +44,6 @@ $maxSize = Number::toReadableSize((int)Configure::read('Crowd.profile.avatar.max
 <?= $this->element('Crowd.crowd/field', ['field' => 'profile.bio', 'options' => [
     'type' => 'textarea',
     'rows' => 4,
-    'label' => __d('crowd', 'About you'),
+    'label' => $manage ? __d('crowd', 'About the person') : __d('crowd', 'About you'),
     'required' => false,
 ]]) ?>

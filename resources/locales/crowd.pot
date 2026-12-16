@@ -979,3 +979,9 @@ msgstr ""
 
 msgid "Home"
 msgstr ""
+
+msgid "Profile"
+msgstr ""
+
+msgid "About the person"
+msgstr ""

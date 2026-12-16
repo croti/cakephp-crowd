@@ -114,21 +114,32 @@ class UsersController extends AppController
     }
 
     /**
-     * Edit a user; an empty password keeps the old one.
+     * Edit a user; an empty password keeps the old one. With a profile
+     * table (`Crowd.profile.table`) its fields are edited here too, in the
+     * element `Crowd.profile.element` (with `manage` true).
      *
      * @param string $id User id
      * @return \Cake\Http\Response|null
      */
     public function edit(string $id): ?Response
     {
-        $user = $this->Users->get($id, contain: ['Roles']);
+        $user = $this->Users->get($id, contain: $this->Users->withProfile(['Roles']));
         if (!$this->mayTouch($user)) {
             return $this->redirect(['action' => 'index']);
         }
         if ($this->request->is(['post', 'put', 'patch'])) {
             $before = $this->snapshot($user);
-            $user = $this->Users->patchEntity($user, $this->userData($user), $this->patchOptions());
+            $options = $this->patchOptions();
+            if ($this->Users->hasAssociation('Profiles')) {
+                $options['fields'][] = 'profile';
+                $options['associated']['Profiles'] = [];
+            }
+            $user = $this->Users->patchEntity($user, $this->userData($user), $options);
             $changes = $this->changes($before, $this->snapshot($user));
+            $profile = $this->Users->changedProfileFields($user);
+            if ($profile !== []) {
+                $changes['profile'] = $profile;
+            }
             if ($this->checkSuper($user, $before) && $this->Users->save($user)) {
                 if ($changes !== []) {
                     $this->audit(LogEntry::USER_CHANGED, $user->email, $changes);

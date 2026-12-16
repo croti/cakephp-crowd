@@ -6,7 +6,6 @@ namespace Crowd\Controller;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Core\App;
 use Cake\Core\Configure;
-use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 use Cake\Utility\Inflector;
@@ -15,7 +14,6 @@ use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
 use Crowd\Validation\PasswordRules;
-use Psr\Http\Message\UploadedFileInterface;
 use function Cake\I18n\__d;
 
 /**
@@ -127,26 +125,11 @@ class ProfileController extends AppController
     protected function changedFields(User $user): array
     {
         $changed = array_values(array_diff($user->getDirty(), ['profile']));
-        $profile = $user->profile ?? null;
-        if ($profile instanceof EntityInterface) {
-            foreach ($profile->getDirty() as $field) {
-                if ($field === 'avatar_file') {
-                    $file = $profile->get($field);
-                    if (!$file instanceof UploadedFileInterface || $file->getError() === UPLOAD_ERR_NO_FILE) {
-                        continue;
-                    }
-                    $field = 'avatar';
-                } elseif ($field === 'avatar_remove') {
-                    if (!$profile->get($field) || !$profile->get('avatar')) {
-                        continue;
-                    }
-                    $field = 'avatar';
-                }
-                $changed[] = 'profile.' . $field;
-            }
+        foreach ($this->Users->changedProfileFields($user) as $field) {
+            $changed[] = 'profile.' . $field;
         }
 
-        return array_values(array_unique($changed));
+        return $changed;
     }
 
     /**

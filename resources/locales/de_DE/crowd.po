@@ -661,3 +661,9 @@ msgstr "Über Sie"
 
 msgid "Home"
 msgstr "Startseite"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "About the person"
+msgstr "Über die Person"

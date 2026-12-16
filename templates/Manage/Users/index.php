@@ -80,9 +80,14 @@ $statuses = [
                     $empty = false; ?>
                     <tr>
                         <td>
-                            <?= $this->Html->link($user->display_name, ['action' => 'edit', $user->id], ['class' => 'fw-semibold']) ?>
-                            <div class="small text-body-secondary">
-                                <?= h($user->email) ?><?= $user->username ? ' · ' . h($user->username) : '' ?>
+                            <div class="d-flex align-items-center gap-2">
+                                <?= $this->User->avatar($user, ['size' => 32]) ?>
+                                <div class="min-w-0">
+                                    <?= $this->Html->link($user->display_name, ['action' => 'edit', $user->id], ['class' => 'fw-semibold']) ?>
+                                    <div class="small text-body-secondary">
+                                        <?= h($user->email) ?><?= $user->username ? ' · ' . h($user->username) : '' ?>
+                                    </div>
+                                </div>
                             </div>
                         </td>
                         <td>

@@ -1,6 +1,7 @@
 <?php
 /**
- * Create and edit a user.
+ * Create and edit a user; when editing, with the profile fields
+ * (element Crowd.profile.element, given `manage` true).
  *
  * @var \Cake\View\View $this
  * @var \Crowd\Model\Entity\User $user
@@ -8,6 +9,8 @@
  * @var iterable<\Crowd\Model\Entity\LogEntry>|null $history
  * @var bool|null $isMe
  */
+use Cake\Core\Configure;
+use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
 use function Cake\Core\h;
@@ -23,12 +26,14 @@ echo $this->element('Crowd.crowd/manage_header', [
 $roleIds = array_map(fn($role): int => (int)$role->id, (array)($user->roles ?? []));
 $roleError = $user->getError('roles');
 $can = fn(string $action): bool => !$new && $this->User->can(['action' => $action, 'pass' => [$user->id]]);
+$details = Configure::read('Crowd.profile.element');
+$hasProfile = !$new && CrowdPlugin::profileTable() !== null && is_string($details) && $details !== '';
 ?>
 <div class="row g-4">
     <div class="col-lg-7">
-        <div class="card">
+        <?= $this->Form->create($user, ['class' => 'crowd-form', 'type' => $hasProfile ? 'file' : 'post']) ?>
+        <div class="card<?= $hasProfile ? ' mb-4' : '' ?>">
             <div class="card-body">
-                <?= $this->Form->create($user, ['class' => 'crowd-form']) ?>
                 <?= $this->element('Crowd.crowd/field', ['field' => 'name', 'options' => [
                     'label' => __d('crowd', 'Name'),
                     'autocomplete' => 'off',
@@ -71,11 +76,23 @@ $can = fn(string $action): bool => !$new && $this->User->can(['action' => $actio
                     'checked' => $roleIds,
                     'error' => is_array($roleError) ? (string)reset($roleError) : null,
                 ]) ?>
-                <?= $this->Form->button(__d('crowd', 'Save'), ['class' => 'btn btn-primary']) ?>
-                <?= $this->Html->link(__d('crowd', 'Cancel'), ['action' => 'index'], ['class' => 'btn btn-link']) ?>
-                <?= $this->Form->end() ?>
+                <?php if (!$hasProfile) : ?>
+                    <?= $this->Form->button(__d('crowd', 'Save'), ['class' => 'btn btn-primary']) ?>
+                    <?= $this->Html->link(__d('crowd', 'Cancel'), ['action' => 'index'], ['class' => 'btn btn-link']) ?>
+                <?php endif; ?>
             </div>
         </div>
+        <?php if ($hasProfile) : ?>
+            <div class="card mb-4 crowd-manage-profile">
+                <div class="card-body">
+                    <h2 class="h5 card-title mb-3"><?= __d('crowd', 'Profile') ?></h2>
+                    <?= $this->element($details, ['user' => $user, 'manage' => true]) ?>
+                </div>
+            </div>
+            <?= $this->Form->button(__d('crowd', 'Save'), ['class' => 'btn btn-primary']) ?>
+            <?= $this->Html->link(__d('crowd', 'Cancel'), ['action' => 'index'], ['class' => 'btn btn-link']) ?>
+        <?php endif; ?>
+        <?= $this->Form->end() ?>
     </div>
 
     <?php if (!$new) : ?>
