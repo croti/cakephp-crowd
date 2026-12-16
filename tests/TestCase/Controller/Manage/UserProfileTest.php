@@ -141,7 +141,7 @@ class UserProfileTest extends ManageTestCase
 
         $this->get('/admin/crowd/users');
         $this->assertResponseOk();
-        $this->assertResponseContains('<img class="crowd-avatar" src="/pictures/0123456789abcdef.png"');
+        $this->assertResponseContains('<img class="crowd-avatar rounded-circle flex-shrink-0 object-fit-cover" src="/pictures/0123456789abcdef.png"');
     }
 
     public function testWithoutProfileTable(): void

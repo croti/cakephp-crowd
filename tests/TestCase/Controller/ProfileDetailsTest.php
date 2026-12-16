@@ -171,7 +171,7 @@ class ProfileDetailsTest extends TestCase
         $this->assertFileExists($this->dir . $first);
 
         $this->get('/profile');
-        $this->assertResponseContains('<img class="crowd-avatar" src="/pictures/' . $first . '"');
+        $this->assertResponseContains('<img class="crowd-avatar rounded-circle flex-shrink-0 object-fit-cover" src="/pictures/' . $first . '"');
         $this->assertResponseContains('name="profile[avatar_remove]"');
 
         // A new picture replaces the old file.

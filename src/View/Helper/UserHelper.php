@@ -62,16 +62,14 @@ class UserHelper extends Helper
             return '';
         }
         $size = max(8, (int)($options['size'] ?? 40));
-        $class = trim('crowd-avatar ' . (string)($options['class'] ?? ''));
-        $style = sprintf(
-            'width:%1$dpx;height:%1$dpx;border-radius:50%%;flex:none;object-fit:cover;',
-            $size,
-        );
+        $class = trim('crowd-avatar rounded-circle flex-shrink-0 ' . (string)($options['class'] ?? ''));
+        // Only the size, which varies, is set inline.
+        $style = sprintf('width:%1$dpx;height:%1$dpx;', $size);
         $url = $user->avatarUrl();
         if ($url !== null) {
             return sprintf(
                 '<img class="%s" src="%s" alt="%s" width="%d" height="%d" style="%s">',
-                h($class),
+                h($class . ' object-fit-cover'),
                 h($url),
                 h((string)($options['alt'] ?? '')),
                 $size,
@@ -81,10 +79,9 @@ class UserHelper extends Helper
         }
 
         return sprintf(
-            '<span class="%s" aria-hidden="true" style="%sdisplay:inline-flex;align-items:center;'
-                . 'justify-content:center;font-weight:600;font-size:%dpx;'
-                . 'background:var(--bs-secondary-bg,#e9ecef);color:var(--bs-secondary-color,#495057);">%s</span>',
-            h($class . ' crowd-avatar-initials'),
+            '<span class="%s" aria-hidden="true" style="%sfont-size:%dpx;">%s</span>',
+            h($class . ' crowd-avatar-initials d-inline-flex align-items-center justify-content-center'
+                . ' fw-semibold bg-secondary-subtle text-body-secondary'),
             $style,
             (int)round($size * 0.4),
             h($this->initials(is_string($options['name'] ?? null) ? $options['name'] : $user->display_name)),

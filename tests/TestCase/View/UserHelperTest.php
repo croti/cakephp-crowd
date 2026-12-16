@@ -52,15 +52,20 @@ class UserHelperTest extends TestCase
 
         $user = new User(['id' => 1, 'name' => 'ann smith', 'email' => 'ann@example.com']);
         $initials = $this->helper($user)->avatar(null, ['size' => 32, 'class' => 'me-2']);
-        $this->assertStringStartsWith('<span class="crowd-avatar me-2 crowd-avatar-initials" aria-hidden="true"', $initials);
-        $this->assertStringContainsString('width:32px;height:32px;', $initials);
+        $this->assertStringStartsWith(
+            '<span class="crowd-avatar rounded-circle flex-shrink-0 me-2 crowd-avatar-initials d-inline-flex',
+            $initials,
+        );
+        $this->assertStringContainsString('style="width:32px;height:32px;font-size:13px;"', $initials);
+        $this->assertStringNotContainsString('#', $initials);
         $this->assertStringEndsWith('>AS</span>', $initials);
 
         Configure::write('Crowd.profile.avatar.url', '/pictures');
         $user->profile = new Entity(['avatar' => '0123456789abcdef.jpg']);
         $this->assertSame(
-            '<img class="crowd-avatar" src="/pictures/0123456789abcdef.jpg" alt="Ann" width="40" height="40" '
-                . 'style="width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;">',
+            '<img class="crowd-avatar rounded-circle flex-shrink-0 object-fit-cover" '
+                . 'src="/pictures/0123456789abcdef.jpg" alt="Ann" width="40" height="40" '
+                . 'style="width:40px;height:40px;">',
             $this->helper(null)->avatar($user, ['alt' => 'Ann']),
         );
         $this->assertSame('/pictures/0123456789abcdef.jpg', $user->avatarUrl());
