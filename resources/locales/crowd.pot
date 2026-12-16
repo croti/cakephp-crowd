@@ -985,3 +985,30 @@ msgstr ""
 
 msgid "About the person"
 msgstr ""
+
+msgid "This page does not exist."
+msgstr ""
+
+msgid "Member"
+msgstr ""
+
+msgid "Show my profile page publicly"
+msgstr ""
+
+msgid "Your name, picture and the text about you; never your e-mail address."
+msgstr ""
+
+msgid "View your public page"
+msgstr ""
+
+msgid "The public profile page is switched on."
+msgstr ""
+
+msgid "The public profile page is switched off."
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "Only the person can change this."
+msgstr ""

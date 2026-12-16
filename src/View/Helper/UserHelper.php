@@ -48,7 +48,8 @@ class UserHelper extends Helper
      *     $this->User->avatar(null, ['size' => 32])
      *
      * Options: `size` (pixels, default 40), `class`, `alt` (default empty:
-     * the name is usually right next to it).
+     * the name is usually right next to it), `name` (for the initials;
+     * default the display name, which may be the e-mail address).
      *
      * @param \Crowd\Model\Entity\User|null $user User; null: the signed-in one
      * @param array<string, mixed> $options Options
@@ -86,7 +87,7 @@ class UserHelper extends Helper
             h($class . ' crowd-avatar-initials'),
             $style,
             (int)round($size * 0.4),
-            h($this->initials($user->display_name)),
+            h($this->initials(is_string($options['name'] ?? null) ? $options['name'] : $user->display_name)),
         );
     }
 

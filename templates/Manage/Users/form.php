@@ -87,6 +87,18 @@ $hasProfile = !$new && CrowdPlugin::profileTable() !== null && is_string($detail
                 <div class="card-body">
                     <h2 class="h5 card-title mb-3"><?= __d('crowd', 'Profile') ?></h2>
                     <?= $this->element($details, ['user' => $user, 'manage' => true]) ?>
+                    <?php if (CrowdPlugin::publicProfiles()) : ?>
+                        <?php $isPublic = (bool)$user->profile?->getOriginal('public'); ?>
+                        <p class="small text-body-secondary border-top pt-3 mb-0 crowd-manage-public">
+                            <?= $isPublic
+                                ? __d('crowd', 'The public profile page is switched on.')
+                                : __d('crowd', 'The public profile page is switched off.') ?>
+                            <?php if ($isPublic) : ?>
+                                <?= $this->Html->link(__d('crowd', 'View'), CrowdPlugin::personUrl($user->id)) ?>
+                            <?php endif; ?>
+                            <?= __d('crowd', 'Only the person can change this.') ?>
+                        </p>
+                    <?php endif; ?>
                 </div>
             </div>
             <?= $this->Form->button(__d('crowd', 'Save'), ['class' => 'btn btn-primary']) ?>

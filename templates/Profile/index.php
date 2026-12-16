@@ -41,6 +41,9 @@ $hasProfile = CrowdPlugin::profileTable() !== null && is_string($details) && $de
         <div class="card mb-4">
             <div class="card-body">
                 <?= $this->element($details, ['user' => $user]) ?>
+                <?php if (CrowdPlugin::publicProfiles()) : ?>
+                    <?= $this->element('Crowd.crowd/profile/public', ['user' => $user]) ?>
+                <?php endif; ?>
             </div>
         </div>
     <?php endif; ?>

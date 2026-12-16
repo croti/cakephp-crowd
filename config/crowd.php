@@ -72,6 +72,20 @@ return [
         ],
     ],
 
+    // Public profile pages (/people/{id}): name, picture and the text
+    // about the person, never the e-mail address; plus sections of other
+    // plugins (event Crowd.Person.sections). Only users who switch theirs on
+    // (on /profile; off by default) have one. Open to guests (#[PublicAccess]);
+    // untick the guests column of "Crowd.People::view" in the permission
+    // matrix to show them to signed-in users only. Needs the column `public`
+    // in the profile table.
+    'people' => [
+        // URL path; false = no public profile pages.
+        'path' => '/people',
+        // Layout; null: the app's default layout.
+        'layout' => null,
+    ],
+
     // Management pages: users, roles, permissions, log. The path may lie in
     // any area or none: '/admin/crowd', '/backend/users', '/crowd'.
     // false = no routes. Who may open them is set in the permission matrix

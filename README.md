@@ -39,6 +39,8 @@ All below `Crowd.account.path` (default `/`):
 | `/invitation/…` | Link from an invitation: choose name and password, signed in at once |
 | `/profile`, `/profile/password` | Own name, user name, e-mail (needs the current password), picture and short text (see [Profile](#profile)), password |
 
+Public profile pages are at `Crowd.people.path` (default `/people`): `/people/{id}`, see [Public profile pages](#public-profile-pages).
+
 The sign-in pages use Cronyx's `login` layout when Cronyx is loaded, else Crowd's own. The profile pages use the app's layout with Cronyx; without it they use Crowd's own, the one of the management pages, so that both look alike (`Crowd.layouts.profile` = `'default'` gives the app's). Copy a template to `templates/plugin/Crowd/…` in your app to change it.
 
 ## Profile
@@ -106,7 +108,18 @@ EventManager::instance()->on('Crowd.Profile.sections', function (EventInterface 
 
 **In the user management.** Editing a user shows the profile below the account data: administrators see and change it, e.g. remove an unsuitable picture. Changed profile fields are logged with the user change (`profile: bio, avatar`). The list shows each user's picture. The sections and the `Crowd.Profile.*` events belong to the own profile page only.
 
-A public profile page is not part of Crowd yet.
+### Public profile pages
+
+`/people/{id}` shows a user's name, picture and the text about them, plus the sections of other plugins. Never the e-mail address: without a name or user name the page says "Member", and the initials of the picture placeholder come from the name only.
+
+- **Only with consent.** Each user switches their page on below the profile fields of `/profile` ("Show my profile page publicly"); it is off by default. Administrators see in the user management whether it is on, but cannot change it.
+- **404 otherwise.** A page that is switched off, of a blocked or pending account, or of an unknown id answers "404 Not Found" alike, so the pages do not tell which accounts exist.
+- **Open to guests.** `Crowd.People::view` carries `#[PublicAccess]`. To show the pages to signed-in users only, untick it in the guests column of the permission matrix and tick it in the signed-in column.
+- **Sections.** Listeners of `Crowd.Person.sections` (data `user`, `sections`) add `['title' => …, 'element' => 'Plugin.name', 'data' => […]]`, like the sections of the own profile page; each gets the element `crowd/people/section`.
+- **Your own profile table** needs a boolean column `public` (accessible in its entity) for the pages; without it there are none. `$user->publicName()` gives the name for public places (name, else user name, else null).
+- `Crowd.people.path` = false switches the pages off; `Crowd.people.layout` sets their layout (default: the app's). Copy `templates/People/view.php` to `templates/plugin/Crowd/People/view.php` to change the page.
+
+Run `bin/cake migrations migrate -p Crowd` (or `bin/cake crowd install`) after updating: it adds the column to `crowd_profiles`.
 
 ## Registration and invitations
 
@@ -303,6 +316,10 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
             'maxSize' => 2000000,            // bytes
             'types' => ['jpg', 'png', 'gif', 'webp'],
         ],
+    ],
+    'people' => [
+        'path' => '/people',         // public profile pages; false: none
+        'layout' => null,            // null: the app's default layout
     ],
     'manage' => [
         'path' => '/admin/crowd',    // any area or none, e.g. '/crowd'; null: /<prefix>/crowd; false: no routes

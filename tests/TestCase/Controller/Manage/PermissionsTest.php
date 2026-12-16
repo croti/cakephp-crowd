@@ -45,7 +45,7 @@ class PermissionsTest extends ManageTestCase
     public function testLockAndOpenForGuests(): void
     {
         $this->signIn($this->admin);
-        $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::hidden']]);
+        $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::hidden', 'Crowd.People::view']]);
         $this->assertRedirect('/admin/crowd/permissions');
 
         /** @var \Crowd\Model\Table\AccessTable $access */
@@ -67,7 +67,7 @@ class PermissionsTest extends ManageTestCase
 
         // Ticked like the defaults again: nothing is stored.
         $this->signIn($this->admin);
-        $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::open']]);
+        $this->post('/admin/crowd/permissions', ['guests_shown' => '1', 'guests' => ['', 'Pages::open', 'Crowd.People::view']]);
         $this->assertSame([], $access->cells());
     }
 

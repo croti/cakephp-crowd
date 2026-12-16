@@ -95,6 +95,23 @@ class User extends Entity implements IdentityInterface
     }
 
     /**
+     * Name for public pages: name, else user name; never the e-mail
+     * address. Null without either.
+     *
+     * @return string|null
+     */
+    public function publicName(): ?string
+    {
+        foreach ([$this->name ?? null, $this->username ?? null] as $value) {
+            if (is_string($value) && trim($value) !== '') {
+                return trim($value);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Name to show: the name, else the user name, else the e-mail address.
      *
      * @return string

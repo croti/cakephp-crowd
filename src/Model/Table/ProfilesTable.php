@@ -45,7 +45,8 @@ class ProfilesTable extends Table
     {
         return $validator
             ->allowEmptyString('bio')
-            ->maxLength('bio', 2000);
+            ->maxLength('bio', 2000)
+            ->boolean('public');
     }
 
     /**

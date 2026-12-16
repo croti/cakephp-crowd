@@ -667,3 +667,30 @@ msgstr "Profil"
 
 msgid "About the person"
 msgstr "Über die Person"
+
+msgid "This page does not exist."
+msgstr "Diese Seite gibt es nicht."
+
+msgid "Member"
+msgstr "Mitglied"
+
+msgid "Show my profile page publicly"
+msgstr "Meine Profilseite öffentlich zeigen"
+
+msgid "Your name, picture and the text about you; never your e-mail address."
+msgstr "Ihr Name, Ihr Bild und der Text über Sie, nie Ihre E-Mail-Adresse."
+
+msgid "View your public page"
+msgstr "Ihre öffentliche Seite ansehen"
+
+msgid "The public profile page is switched on."
+msgstr "Die öffentliche Profilseite ist eingeschaltet."
+
+msgid "The public profile page is switched off."
+msgstr "Die öffentliche Profilseite ist ausgeschaltet."
+
+msgid "View"
+msgstr "Ansehen"
+
+msgid "Only the person can change this."
+msgstr "Das kann nur die Person selbst ändern."

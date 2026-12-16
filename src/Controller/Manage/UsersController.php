@@ -132,7 +132,8 @@ class UsersController extends AppController
             $options = $this->patchOptions();
             if ($this->Users->hasAssociation('Profiles')) {
                 $options['fields'][] = 'profile';
-                $options['associated']['Profiles'] = [];
+                // The public page is the person's own choice.
+                $options['associated']['Profiles'] = ['accessibleFields' => ['public' => false]];
             }
             $user = $this->Users->patchEntity($user, $this->userData($user), $options);
             $changes = $this->changes($before, $this->snapshot($user));

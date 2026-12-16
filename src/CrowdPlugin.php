@@ -15,6 +15,7 @@ use Cake\Core\PluginApplicationInterface;
 use Cake\Event\EventManager;
 use Cake\Http\Middleware\EncryptedCookieMiddleware;
 use Cake\Http\MiddlewareQueue;
+use Cake\ORM\TableRegistry;
 use Cake\Routing\Route\DashedRoute;
 use Cake\Routing\RouteBuilder;
 use Cake\Utility\Inflector;
@@ -30,6 +31,7 @@ use Crowd\Command\RoleCommand;
 use Crowd\Install\AppConfigFile;
 use Crowd\Integration\CronyxUserMenu;
 use Crowd\Integration\CrouteVisibilityChecker;
+use Throwable;
 use function Cake\Core\pluginSplit;
 
 /**
@@ -148,6 +150,53 @@ class CrowdPlugin extends BasePlugin
     }
 
     /**
+     * URL path of the public profile pages (`Crowd.people.path`, by default
+     * /people), or null for none.
+     *
+     * @return string|null
+     */
+    public static function peoplePath(): ?string
+    {
+        $path = Configure::read('Crowd.people.path');
+        if (!is_string($path) || trim($path, '/ ') === '') {
+            return null;
+        }
+
+        return '/' . trim($path, '/ ');
+    }
+
+    /**
+     * Whether there are public profile pages: a path for them, and a profile
+     * table with a boolean column `public` (Crowd's has one; add it to your
+     * own table to use them).
+     *
+     * @return bool
+     */
+    public static function publicProfiles(): bool
+    {
+        $table = static::profileTable();
+        if (static::peoplePath() === null || $table === null) {
+            return false;
+        }
+        try {
+            return TableRegistry::getTableLocator()->get($table)->getSchema()->hasColumn('public');
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * URL array of a user's public profile page.
+     *
+     * @param int $userId User id
+     * @return array<string|int, mixed>
+     */
+    public static function personUrl(int $userId): array
+    {
+        return ['plugin' => 'Crowd', 'prefix' => false, 'controller' => 'People', 'action' => 'view', $userId];
+    }
+
+    /**
      * Autoloader for the controllers under another prefix. They exist once,
      * in `Crowd\Controller\Manage`; for the prefix Admin CakePHP looks
      * for `Crowd\Controller\Admin\…Controller`, which this autoloader
@@ -249,6 +298,7 @@ class CrowdPlugin extends BasePlugin
     /**
      * Account pages at `Crowd.account.path`: /login, /logout, /register,
      * /password/forgot, /password/reset/…, /invitation/…, /profile.
+     * Public profile pages at `Crowd.people.path`: /people/{id}.
      * Management pages at `Crowd.manage.path` with the prefix
      * `Crowd.manage.prefix`: /users, /roles, /permissions, /log.
      *
@@ -282,6 +332,15 @@ class CrowdPlugin extends BasePlugin
                 }
                 $routes->connect('/profile', $defaults + ['action' => 'index']);
                 $routes->connect('/profile/password', $defaults + ['action' => 'password']);
+            });
+        }
+
+        $people = static::peoplePath();
+        if ($people !== null) {
+            $routes->scope($people, ['plugin' => 'Crowd'], function (RouteBuilder $routes): void {
+                $routes->connect('/{id}', ['controller' => 'People', 'action' => 'view'])
+                    ->setPatterns(['id' => '[0-9]+'])
+                    ->setPass(['id']);
             });
         }
 
