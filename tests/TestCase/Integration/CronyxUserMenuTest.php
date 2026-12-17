@@ -74,6 +74,15 @@ class CronyxUserMenuTest extends ManageTestCase
             array_map(fn($l) => $l['label'] ?? null, $links),
         );
         $this->assertSame('/logout', Router::url(Configure::read('Cronyx.admin.user.logout')));
+        $this->assertNull(Configure::read('Cronyx.navbar.cta'), 'Cronyx shows its user menu instead');
+    }
+
+    public function testNameButtonWithoutCronyxUserMenu(): void
+    {
+        Configure::write('Cronyx.navbar.userMenu', false);
+        $this->signIn($this->admin);
+        $this->get('/open');
+
         $cta = Configure::read('Cronyx.navbar.cta');
         $this->assertSame(['Admin', '/profile'], [$cta['label'], Router::url($cta['url'])]);
     }

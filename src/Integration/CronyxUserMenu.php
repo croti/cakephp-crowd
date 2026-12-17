@@ -25,7 +25,9 @@ use function Cake\I18n\__d;
  *   (if allowed), before the app's own links (`Cronyx.admin.user.links`),
  * - sign out (`Cronyx.admin.user.logout`, unless the app set one),
  * - the button of the frontend navbar (`Cronyx.navbar.cta`, unless the app
- *   set one): "Sign in" for guests, the user's name for signed-in users.
+ *   set one): "Sign in" for guests; for signed-in users their name, but only
+ *   when Cronyx's frontend user menu is off (`Cronyx.navbar.userMenu` = false),
+ *   since that menu already shows them.
  *
  * Registered by Crowd when Cronyx is loaded (`Crowd.cronyx` = false: off).
  */
@@ -145,7 +147,8 @@ class CronyxUserMenu implements EventListenerInterface
         if ($this->original['logout'] === null) {
             Configure::write('Cronyx.admin.user.logout', $this->url('Account', 'logout'));
         }
-        if ($this->original['cta'] === null) {
+        // Cronyx shows signed-in users its user menu in the navbar; the name button only without it.
+        if ($this->original['cta'] === null && Configure::read('Cronyx.navbar.userMenu') === false) {
             Configure::write('Cronyx.navbar.cta', [
                 'label' => $user->display_name,
                 'url' => CrowdPlugin::profileUrl(),

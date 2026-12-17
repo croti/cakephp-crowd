@@ -255,7 +255,7 @@ The matrix then has a second row under each listed action, "… also on records 
 
 Both work without settings when the plugins are loaded:
 
-- **Cronyx**: the user menu shows the signed-in user with their picture and roles and links to the profile, the management pages (if allowed), "Back to my account" during *sign in as*, and sign out; the frontend navbar gets "Sign in" or the user's name. The app's own links (`Cronyx.admin.user.links`) follow; its own `logout` and `navbar.cta` win.
+- **Cronyx**: the user menu shows the signed-in user with their picture and roles and links to the profile, the management pages (if allowed), "Back to my account" during *sign in as*, and sign out, in the admin header and in the frontend navbar; guests get "Sign in" in the navbar (with `Cronyx.navbar.userMenu` = false signed-in users get a button with their name instead of the menu). The app's own links (`Cronyx.admin.user.links`) follow; its own `logout` and `navbar.cta` win.
 - **Croute**: menu items the user may not open are hidden: routes, links to pages of the app and entries of data sources and automatic menus. An item's `permissions` field `{"roles": ["editor"]}` limits it to roles.
 
 `'cronyx' => false` or `'croute' => false` switches them off.
