@@ -26,6 +26,21 @@ Run `bin/cake crowd install` (or the migration) again after updates: new version
 
 Crowd adds the authentication middleware itself. Sign in at `/login`, sign out at `/logout`. Users sign in with their e-mail address or their user name; blocked users cannot sign in, and blocking a user signs them out at the next request.
 
+**On its own domain.** Crowd's pages can be bound to a host, e.g. an admin area on a separate domain. Switch off the plugin routes and connect them inside a scope with `_host`:
+
+```php
+// config/plugins.php
+'Crowd' => ['routes' => false],
+
+// config/routes.php
+$routes->scope('/', function (RouteBuilder $builder): void {
+    $builder->setOptions(['_host' => 'admin.example.com']);   // CakePHP 5.3+
+    Plugin::getCollection()->get('Crowd')->routes($builder);
+});
+```
+
+Such routes give absolute URLs. The sign-in form and the "stay signed in" cookie still recognise their page: Crowd's `RouteUrlChecker` compares path and host instead of the whole URL.
+
 ## Pages
 
 All below `Crowd.account.path` (default `/`):

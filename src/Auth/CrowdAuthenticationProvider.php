@@ -34,6 +34,8 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
     public function getAuthenticationService(ServerRequestInterface $request): AuthenticationServiceInterface
     {
         $loginUrl = static::loginUrl();
+        // Also matches when the sign-in route is bound to a host (`_host`).
+        $urlChecker = ['className' => RouteUrlChecker::class];
         $resolver = [
             'className' => 'Authentication.Orm',
             'userModel' => 'Crowd.Users',
@@ -53,6 +55,7 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
             ],
             'Authentication.Form' => [
                 'loginUrl' => $loginUrl,
+                'urlChecker' => $urlChecker,
                 'fields' => ['username' => 'identity', 'password' => 'password'],
                 'identifier' => [
                     'className' => 'Authentication.Password',
@@ -69,6 +72,7 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
         if (is_string($cookie) && $cookie !== '') {
             $authenticators['Authentication.Cookie'] = [
                 'loginUrl' => $loginUrl,
+                'urlChecker' => $urlChecker,
                 'rememberMeField' => 'remember_me',
                 'fields' => ['username' => 'email', 'password' => 'password'],
                 'cookie' => [
