@@ -7,21 +7,35 @@ use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Core\App;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
+use Cake\Http\Cookie\Cookie;
+use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\Utility\Inflector;
 use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
+use Crowd\TwoFactor\Totp;
+use Crowd\TwoFactor\TwoFactor;
 use Crowd\Validation\PasswordRules;
 use function Cake\I18n\__d;
+use function Cake\I18n\__dn;
 
 /**
- * The signed-in user's own profile and password.
+ * The signed-in user's own profile, password and second factor.
  */
 class ProfileController extends AppController
 {
     protected UsersTable $Users;
+
+    protected TwoFactor $TwoFactor;
+
+    /**
+     * Session keys: the secret while setting up, recovery codes to show once.
+     */
+    public const SETUP = 'Crowd.TwoFactorSetup';
+
+    public const CODES = 'Crowd.TwoFactorCodes';
 
     /**
      * @return void
@@ -29,6 +43,7 @@ class ProfileController extends AppController
     public function initialize(): void
     {
         parent::initialize();
+        $this->TwoFactor = new TwoFactor();
         /** @var \Crowd\Model\Table\UsersTable $users */
         $users = $this->fetchTable('Crowd.Users');
         $this->Users = $users;
@@ -266,6 +281,172 @@ class ProfileController extends AppController
         $this->set('user', $user);
 
         return null;
+    }
+
+    /**
+     * Two-factor sign-in: switched off, set it up (QR code, confirm with a
+     * code and the password); switched on, its state, recovery codes and
+     * trusted browsers.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function twoFactor(): ?Response
+    {
+        $this->requireTwoFactor();
+        $user = $this->Users->get($this->userId());
+        $session = $this->request->getSession();
+
+        if ($user->hasTwoFactor()) {
+            $session->delete(self::SETUP);
+            $token = $this->request->getCookie(TwoFactor::cookieName());
+            $this->set([
+                'user' => $user,
+                'left' => $this->TwoFactor->recoveryLeft($user),
+                'devices' => $this->TwoFactor->devices($user),
+                'thisDevice' => is_string($token) ? hash('sha256', $token) : null,
+                'mailAllowed' => TwoFactor::mailAllowed(),
+            ]);
+            $this->viewBuilder()->setTemplate('two_factor');
+
+            return null;
+        }
+
+        $secret = $session->read(self::SETUP);
+        if (!is_string($secret) || $secret === '') {
+            $secret = Totp::newSecret();
+            $session->write(self::SETUP, $secret);
+        }
+        if ($this->request->is('post')) {
+            $step = Totp::verify($secret, (string)$this->request->getData('code'));
+            $passwordOk = $this->checkPassword($user, (string)$this->request->getData('current_password'));
+            if ($step !== null && $passwordOk) {
+                $codes = $this->TwoFactor->enable($user, $secret, $step);
+                $session->delete(self::SETUP);
+                $session->write(self::CODES, $codes);
+                // A new hash of the same password: "stay signed in" cookies on
+                // other devices stop working, they were made without the factor.
+                $user->password = (string)$this->request->getData('current_password');
+                $this->Users->saveOrFail($user, ['validate' => false]);
+                $this->Authentication->setIdentity($this->Users->get($user->id, finder: 'active'));
+                $this->logEvent(LogEntry::TWO_FACTOR_ENABLED, $user, $user->email);
+                $this->Flash->success(__d('crowd', 'Two-factor sign-in is on.'));
+
+                return $this->redirect(CrowdPlugin::profileUrl('twoFactorCodes'));
+            }
+            $this->Flash->error($passwordOk
+                ? __d('crowd', 'The code is not correct. Check the time on your phone and try the next code.')
+                : __d('crowd', 'The current password is not correct.'));
+        }
+        $this->set([
+            'user' => $user,
+            'secret' => $secret,
+            'uri' => Totp::uri($secret, $user->email, TwoFactor::issuer()),
+        ]);
+        $this->viewBuilder()->setTemplate('two_factor_setup');
+
+        return null;
+    }
+
+    /**
+     * Recovery codes: shown once after they were made (GET); new ones with
+     * the password (POST).
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function twoFactorCodes(): ?Response
+    {
+        $this->requireTwoFactor();
+        $user = $this->Users->get($this->userId());
+        if (!$user->hasTwoFactor()) {
+            return $this->redirect(CrowdPlugin::profileUrl('twoFactor'));
+        }
+        $session = $this->request->getSession();
+        if ($this->request->is('post')) {
+            if (!$this->checkPassword($user, (string)$this->request->getData('current_password'))) {
+                $this->Flash->error(__d('crowd', 'The current password is not correct.'));
+
+                return $this->redirect(CrowdPlugin::profileUrl('twoFactor'));
+            }
+            $session->write(self::CODES, $this->TwoFactor->newRecoveryCodes($user));
+            $this->logEvent(LogEntry::TWO_FACTOR_CODES_RENEWED, $user, $user->email);
+
+            return $this->redirect(CrowdPlugin::profileUrl('twoFactorCodes'));
+        }
+        $codes = $session->consume(self::CODES);
+        if (!is_array($codes) || $codes === []) {
+            return $this->redirect(CrowdPlugin::profileUrl('twoFactor'));
+        }
+        $this->set(['user' => $user, 'codes' => $codes]);
+        $this->viewBuilder()->setTemplate('two_factor_codes');
+
+        return null;
+    }
+
+    /**
+     * Switch the second factor off, with the password and a code.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function twoFactorDisable(): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        $this->requireTwoFactor();
+        $user = $this->Users->get($this->userId());
+        if (!$user->hasTwoFactor()) {
+            return $this->redirect(CrowdPlugin::profileUrl('twoFactor'));
+        }
+        $passwordOk = $this->checkPassword($user, (string)$this->request->getData('current_password'));
+        $codeOk = $passwordOk && $this->TwoFactor->check($user, (string)$this->request->getData('code')) !== null;
+        if (!$codeOk) {
+            $this->Flash->error($passwordOk
+                ? __d('crowd', 'The code is not correct.')
+                : __d('crowd', 'The current password is not correct.'));
+
+            return $this->redirect(CrowdPlugin::profileUrl('twoFactor'));
+        }
+        $this->TwoFactor->disable($user);
+        $this->logEvent(LogEntry::TWO_FACTOR_DISABLED, $user, $user->email);
+        $this->Flash->success(__d('crowd', 'Two-factor sign-in is off.'));
+
+        return $this->redirect(CrowdPlugin::profileUrl('twoFactor'));
+    }
+
+    /**
+     * Forget one trusted browser (`id`) or all.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function twoFactorForget(): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        $this->requireTwoFactor();
+        $user = $this->Users->get($this->userId());
+        $id = $this->request->getData('id');
+        $count = $this->TwoFactor->forget($user, is_numeric($id) ? (int)$id : null);
+        $this->Flash->success(__dn(
+            'crowd',
+            '{0} browser forgotten. It asks for the second factor again.',
+            '{0} browsers forgotten. They ask for the second factor again.',
+            $count,
+            $count,
+        ));
+        if (!is_numeric($id)) {
+            $this->response = $this->response->withExpiredCookie(new Cookie(TwoFactor::cookieName()));
+        }
+
+        return $this->redirect(CrowdPlugin::profileUrl('twoFactor'));
+    }
+
+    /**
+     * 404 when the app does not offer a second factor.
+     *
+     * @return void
+     */
+    protected function requireTwoFactor(): void
+    {
+        if (!TwoFactor::available()) {
+            throw new NotFoundException();
+        }
     }
 
     /**

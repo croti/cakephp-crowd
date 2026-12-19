@@ -12,6 +12,7 @@ use Crowd\Test\Fixture\ProfilesFixture;
 use Crowd\Test\Fixture\RolesFixture;
 use Crowd\Test\Fixture\RolesUsersFixture;
 use Crowd\Test\Fixture\TokensFixture;
+use Crowd\Test\Fixture\TrustedDevicesFixture;
 use Crowd\Test\Fixture\UsersFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -35,6 +36,7 @@ class FixturesTest extends TestCase
             'Roles' => [RolesFixture::class, 'crowd_roles'],
             'RolesUsers' => [RolesUsersFixture::class, 'crowd_roles_users'],
             'Tokens' => [TokensFixture::class, 'crowd_tokens'],
+            'TrustedDevices' => [TrustedDevicesFixture::class, 'crowd_trusted_devices'],
             'Users' => [UsersFixture::class, 'crowd_users'],
         ];
     }

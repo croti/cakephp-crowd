@@ -11,6 +11,7 @@
  */
 use Cake\Core\Configure;
 use Crowd\CrowdPlugin;
+use Crowd\TwoFactor\TwoFactor;
 use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
 use function Cake\Core\h;
@@ -124,6 +125,26 @@ $hasProfile = !$new && CrowdPlugin::profileTable() !== null && is_string($detail
                                         ['action' => 'unlock', $user->id],
                                         ['class' => 'btn btn-sm btn-outline-warning ms-2'],
                                     ) ?>
+                                <?php endif; ?>
+                            </dd>
+                        <?php endif; ?>
+                        <?php if (TwoFactor::available()) : ?>
+                            <dt class="col-5"><?= __d('crowd', 'Two-factor sign-in') ?></dt>
+                            <dd class="col-7">
+                                <?php if ($user->hasTwoFactor()) : ?>
+                                    <?= __d('crowd', 'on') ?>
+                                    <?php if (!$isMe && $can('resetTwoFactor')) : ?>
+                                        <?= $this->Form->postLink(
+                                            __d('crowd', 'Reset'),
+                                            ['action' => 'resetTwoFactor', $user->id],
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-warning ms-2',
+                                                'confirm' => __d('crowd', 'Switch off the two-factor sign-in of {0}? Then the password alone signs in.', $user->display_name),
+                                            ],
+                                        ) ?>
+                                    <?php endif; ?>
+                                <?php else : ?>
+                                    <?= __d('crowd', 'off') ?>
                                 <?php endif; ?>
                             </dd>
                         <?php endif; ?>

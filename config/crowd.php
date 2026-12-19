@@ -184,6 +184,19 @@ return [
         'duration' => '+15 minutes',
     ],
 
+    // Two-factor sign-in: each user may switch it on in the profile (code
+    // from an authenticator app, recovery codes). 'enabled' => false: not
+    // offered. 'issuer': name in the app (null: layouts.brand, then App.name).
+    // 'trustDays': "trust this browser" skips the code that long (0: never).
+    // 'mail': a code by e-mail may stand in for the app.
+    'twoFactor' => [
+        'enabled' => true,
+        'issuer' => null,
+        'trustDays' => 30,
+        'cookie' => 'CrowdTrusted',
+        'mail' => true,
+    ],
+
     // Bonus integrations; null = on when the plugin is loaded.
     // Cronyx: user menu (profile, back from "sign in as", management, sign
     // out) and the sign-in button of the frontend navbar.

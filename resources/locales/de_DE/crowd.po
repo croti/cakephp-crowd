@@ -694,3 +694,194 @@ msgstr "Ansehen"
 
 msgid "Only the person can change this."
 msgstr "Das kann nur die Person selbst ändern."
+
+msgid "No more codes by e-mail for this sign-in. Please start again."
+msgstr "Für diese Anmeldung gibt es keine weiteren Codes per E-Mail. Bitte beginnen Sie neu."
+
+msgid "We sent a code to your e-mail address. It works for a few minutes."
+msgstr "Wir haben Ihnen einen Code per E-Mail geschickt. Er gilt einige Minuten."
+
+msgid "Too many wrong codes. Please sign in again."
+msgstr "Zu viele falsche Codes. Bitte melden Sie sich erneut an."
+
+msgid "The code is not correct."
+msgstr "Der Code stimmt nicht."
+
+msgid "Please sign in again."
+msgstr "Bitte melden Sie sich erneut an."
+
+msgid "Two-factor sign-in of {0} is off."
+msgstr "Die Zwei-Faktor-Anmeldung von {0} ist ausgeschaltet."
+
+msgid "Two-factor sign-in is on."
+msgstr "Die Zwei-Faktor-Anmeldung ist eingeschaltet."
+
+msgid "The code is not correct. Check the time on your phone and try the next code."
+msgstr "Der Code stimmt nicht. Prüfen Sie die Uhrzeit auf dem Handy und versuchen Sie den nächsten Code."
+
+msgid "Two-factor sign-in is off."
+msgstr "Die Zwei-Faktor-Anmeldung ist ausgeschaltet."
+
+msgid "Your sign-in code"
+msgstr "Ihr Anmeldecode"
+
+msgid "Two-factor sign-in switched on"
+msgstr "Zwei-Faktor-Anmeldung eingeschaltet"
+
+msgid "Two-factor sign-in switched off"
+msgstr "Zwei-Faktor-Anmeldung ausgeschaltet"
+
+msgid "Wrong second-factor code"
+msgstr "Falscher Code beim zweiten Faktor"
+
+msgid "Sign-in code sent by e-mail"
+msgstr "Anmeldecode per E-Mail geschickt"
+
+msgid "Recovery code used"
+msgstr "Wiederherstellungscode benutzt"
+
+msgid "New recovery codes"
+msgstr "Neue Wiederherstellungscodes"
+
+msgid "Two-factor sign-in reset"
+msgstr "Zwei-Faktor-Anmeldung zurückgesetzt"
+
+msgid "Unknown browser"
+msgstr "Unbekannter Browser"
+
+msgid "Second step"
+msgstr "Zweiter Schritt"
+
+msgid "Enter the code from the e-mail, the code from your authenticator app or a recovery code."
+msgstr "Geben Sie den Code aus der E-Mail, den Code aus Ihrer Authenticator-App oder einen Wiederherstellungscode ein."
+
+msgid "Enter the code from your authenticator app, or one of your recovery codes."
+msgstr "Geben Sie den Code aus Ihrer Authenticator-App oder einen Ihrer Wiederherstellungscodes ein."
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Send another code by e-mail"
+msgstr "Noch einen Code per E-Mail schicken"
+
+msgid "No phone at hand? Send a code by e-mail"
+msgstr "Handy nicht zur Hand? Code per E-Mail schicken"
+
+msgid "Two-factor sign-in"
+msgstr "Zwei-Faktor-Anmeldung"
+
+msgid "on"
+msgstr "an"
+
+msgid "Switch off the two-factor sign-in of {0}? Then the password alone signs in."
+msgstr "Die Zwei-Faktor-Anmeldung von {0} ausschalten? Danach genügt das Passwort."
+
+msgid "off"
+msgstr "aus"
+
+msgid "On since {0}. Signing in needs a code from your authenticator app."
+msgstr "Eingeschaltet seit {0}. Zur Anmeldung braucht es einen Code aus Ihrer Authenticator-App."
+
+msgid "Without the phone, a code by e-mail or a recovery code works as well."
+msgstr "Ohne Handy geht es auch mit einem Code per E-Mail oder einem Wiederherstellungscode."
+
+msgid "Recovery codes"
+msgstr "Wiederherstellungscodes"
+
+msgid "Make new codes"
+msgstr "Neue Codes erzeugen"
+
+msgid "Trusted browsers"
+msgstr "Vertraute Browser"
+
+msgid "None. Tick \"Trust this browser\" when you sign in, and it asks for the code less often."
+msgstr "Keine. Setzen Sie bei der Anmeldung das Häkchen „Diesem Browser vertrauen“, dann fragt er seltener nach dem Code."
+
+msgid "this browser"
+msgstr "dieser Browser"
+
+msgid "Last used {0}, trusted until {1}"
+msgstr "Zuletzt benutzt {0}, vertraut bis {1}"
+
+msgid "Forget"
+msgstr "Vergessen"
+
+msgid "Forget all"
+msgstr "Alle vergessen"
+
+msgid "Switch off"
+msgstr "Ausschalten"
+
+msgid "Then the password alone signs you in again."
+msgstr "Danach genügt wieder das Passwort allein."
+
+msgid "Code from the app or a recovery code"
+msgstr "Code aus der App oder Wiederherstellungscode"
+
+msgid "Back to your profile"
+msgstr "Zurück zum Profil"
+
+msgid "Keep these codes in a safe place, e.g. print them or store them in your password manager. Each one signs you in once when your phone is not at hand. They are shown only now."
+msgstr "Bewahren Sie diese Codes sicher auf, zum Beispiel ausgedruckt oder im Passwort-Manager. Jeder meldet Sie einmal an, wenn das Handy nicht zur Hand ist. Sie werden nur jetzt angezeigt."
+
+msgid "Copied"
+msgstr "Kopiert"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Print"
+msgstr "Drucken"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "With it, signing in needs your password and a code from an authenticator app on your phone, such as Aegis, Google Authenticator, Microsoft Authenticator or 1Password. Whoever learns your password still cannot get in."
+msgstr "Damit braucht die Anmeldung Ihr Passwort und einen Code aus einer Authenticator-App auf dem Handy, etwa Aegis, Google Authenticator, Microsoft Authenticator oder 1Password. Wer Ihr Passwort erfährt, kommt trotzdem nicht hinein."
+
+msgid "1. Scan the QR code with the app"
+msgstr "1. QR-Code mit der App scannen"
+
+msgid "QR code for the authenticator app"
+msgstr "QR-Code für die Authenticator-App"
+
+msgid "No camera? Enter this key in the app:"
+msgstr "Keine Kamera? Geben Sie diesen Schlüssel in der App ein:"
+
+msgid "Time-based, 6 digits, 30 seconds."
+msgstr "Zeitbasiert, 6 Ziffern, 30 Sekunden."
+
+msgid "2. Confirm"
+msgstr "2. Bestätigen"
+
+msgid "Code from the app"
+msgstr "Code aus der App"
+
+msgid "Switch on"
+msgstr "Einschalten"
+
+msgid "your code to sign in:"
+msgstr "Ihr Code zur Anmeldung:"
+
+msgid "It works for {0} minutes. If you did not just try to sign in, change your password: somebody knows it."
+msgstr "Er gilt {0} Minuten. Wenn Sie sich gerade nicht anmelden wollten, ändern Sie Ihr Passwort: Jemand kennt es."
+
+msgid "You used a recovery code. {0} code is left; you can make new ones in your profile."
+msgid_plural "You used a recovery code. {0} codes are left; you can make new ones in your profile."
+msgstr[0] "Sie haben einen Wiederherstellungscode benutzt. Es ist noch {0} Code übrig; neue erzeugen Sie im Profil."
+msgstr[1] "Sie haben einen Wiederherstellungscode benutzt. Es sind noch {0} Codes übrig; neue erzeugen Sie im Profil."
+
+msgid "{0} browser forgotten. It asks for the second factor again."
+msgid_plural "{0} browsers forgotten. They ask for the second factor again."
+msgstr[0] "{0} Browser vergessen. Er fragt wieder nach dem zweiten Faktor."
+msgstr[1] "{0} Browser vergessen. Sie fragen wieder nach dem zweiten Faktor."
+
+msgid "Trust this browser for {0} day"
+msgid_plural "Trust this browser for {0} days"
+msgstr[0] "Diesem Browser {0} Tag vertrauen"
+msgstr[1] "Diesem Browser {0} Tage vertrauen"
+
+msgid "{0} code left."
+msgid_plural "{0} codes left."
+msgstr[0] "Noch {0} Code übrig."
+msgstr[1] "Noch {0} Codes übrig."

@@ -53,6 +53,8 @@ All below `Crowd.account.path` (default `/`):
 | `/password/forgot`, `/password/reset/…` | Reset link by e-mail; the answer never tells whether an address exists |
 | `/invitation/…` | Link from an invitation: choose name and password, signed in at once |
 | `/profile`, `/profile/password` | Own name, user name, e-mail (needs the current password), picture and short text (see [Profile](#profile)), password |
+| `/login/verify`, `/login/code` | Second step of the sign-in, code by e-mail (see [Two-factor sign-in](#two-factor-sign-in)) |
+| `/profile/two-factor` (and `/codes`, `/disable`, `/forget`) | Set up and manage the second factor |
 
 Public profile pages are at `Crowd.people.path` (default `/people`): `/people/{id}`, see [Public profile pages](#public-profile-pages).
 
@@ -264,7 +266,22 @@ The matrix then has a second row under each listed action, "… also on records 
 
 **Lockout.** After `Crowd.lockout.attempts` (5) failed sign-ins in a row an account cannot sign in for `Crowd.lockout.duration` (15 minutes), not even with the right password. The answer stays "e-mail address, user name or password not correct", so it tells nobody which accounts exist; sessions already open go on. A password reset or the *Unlock* button in the management pages lifts it. Failed sign-ins and lockouts are logged.
 
+**Two-factor sign-in.** See [below](#two-factor-sign-in).
+
 **Password rules** for new passwords, in `Crowd.password`: `minLength` (8), `digits`, `mixedCase`, `symbols` (off), `notPersonal` (not the e-mail address, user name or name; on), `notCommon` (not one of the most common passwords; on). Forms show the rules below the password field.
+
+### Two-factor sign-in
+
+Each user may switch it on in the profile (`/profile/two-factor`): scan a QR code with an authenticator app (Aegis, Google or Microsoft Authenticator, 1Password …), confirm with a code and the password, keep the 10 recovery codes. It is not forced on anybody.
+
+- **Signing in:** after the right password the user is *not* signed in yet. `/login/verify` asks for a code from the app (TOTP, RFC 6238: 6 digits, 30 seconds, one step of drift), a recovery code, or a code by e-mail ("No phone at hand?", `Crowd.twoFactor.mail`, 3 per sign-in). Each code works once. The step's form posts to `/login`, so "stay signed in" works as usual. 10 minutes and 5 wrong codes per sign-in; the fifth counts as a failed sign-in for the lockout.
+- **Trusted browsers:** "Trust this browser for 30 days" (`Crowd.twoFactor.trustDays`, 0: never) sets an HttpOnly cookie (`Crowd.twoFactor.cookie`); only its hash is stored (`crowd_trusted_devices`). The profile lists them and forgets one or all.
+- **Stored:** the secret encrypted with a key derived from `Security.salt` (a new salt makes the secrets unreadable: users then sign in with a recovery code or by e-mail and set up again), recovery codes as hashes, the last used time step against replay.
+- **Switching on** stores a new hash of the same password, so "stay signed in" cookies made before stop working. **Switching off** needs the password and a code.
+- **Lost phone and codes:** an admin with the permission resets it in the management pages (*Reset*, `Crowd.Manage/Users::resetTwoFactor`), or on the server: `bin/cake crowd two-factor reset ann@example.com` (`status` shows the state).
+- Switching on, off, wrong codes, codes by e-mail, recovery codes used and resets are logged.
+
+The migration `CreateCrowdTwoFactor` adds the columns and the table: `bin/cake migrations migrate -p Crowd`. The QR code is drawn in the browser by `webroot/js/qrcode.mjs` (Kazuhiko Arase, MIT); the app serves plugin assets as usual (`AssetMiddleware` or `bin/cake plugin assets symlink`).
 
 ## Cronyx and Croute
 
@@ -366,6 +383,9 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
         'notPersonal' => true, 'notCommon' => true,
     ],
     'lockout' => ['attempts' => 5, 'duration' => '+15 minutes'],   // 'attempts' => 0: no lockout
+    'twoFactor' => [                 // see Two-factor sign-in
+        'enabled' => true, 'issuer' => null, 'trustDays' => 30, 'cookie' => 'CrowdTrusted', 'mail' => true,
+    ],
     'cronyx' => null,                // user menu; null: on when Cronyx is loaded
     'croute' => null,                // hide menu items; null: on when Croute is loaded
 ],

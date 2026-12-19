@@ -28,6 +28,7 @@ use Crowd\Command\InviteCommand;
 use Crowd\Command\LogCommand;
 use Crowd\Command\PermissionsCommand;
 use Crowd\Command\RoleCommand;
+use Crowd\Command\TwoFactorCommand;
 use Crowd\Install\AppConfigFile;
 use Crowd\Integration\CronyxUserMenu;
 use Crowd\Integration\CrouteVisibilityChecker;
@@ -312,6 +313,8 @@ class CrowdPlugin extends BasePlugin
             $routes->scope('/' . trim($path, '/'), ['plugin' => 'Crowd'], function (RouteBuilder $routes): void {
                 $routes->setRouteClass(DashedRoute::class);
                 $routes->connect('/login', ['controller' => 'Account', 'action' => 'login']);
+                $routes->connect('/login/verify', ['controller' => 'Account', 'action' => 'verify']);
+                $routes->connect('/login/code', ['controller' => 'Account', 'action' => 'sendCode']);
                 $routes->connect('/logout', ['controller' => 'Account', 'action' => 'logout']);
                 $routes->connect('/register', ['controller' => 'Account', 'action' => 'register']);
                 $routes->connect('/register/confirm/{token}', ['controller' => 'Account', 'action' => 'confirm'])
@@ -332,6 +335,10 @@ class CrowdPlugin extends BasePlugin
                 }
                 $routes->connect('/profile', $defaults + ['action' => 'index']);
                 $routes->connect('/profile/password', $defaults + ['action' => 'password']);
+                $routes->connect('/profile/two-factor', $defaults + ['action' => 'twoFactor']);
+                $routes->connect('/profile/two-factor/codes', $defaults + ['action' => 'twoFactorCodes']);
+                $routes->connect('/profile/two-factor/disable', $defaults + ['action' => 'twoFactorDisable']);
+                $routes->connect('/profile/two-factor/forget', $defaults + ['action' => 'twoFactorForget']);
             });
         }
 
@@ -401,7 +408,8 @@ class CrowdPlugin extends BasePlugin
             ->add('crowd invite', InviteCommand::class)
             ->add('crowd log', LogCommand::class)
             ->add('crowd role', RoleCommand::class)
-            ->add('crowd permissions', PermissionsCommand::class);
+            ->add('crowd permissions', PermissionsCommand::class)
+            ->add('crowd two-factor', TwoFactorCommand::class);
     }
 
     /**

@@ -23,6 +23,10 @@ use Crowd\Model\Behavior\AvatarBehavior;
  * @property \Cake\I18n\DateTime|null $last_login
  * @property int $failed_logins
  * @property \Cake\I18n\DateTime|null $locked_until
+ * @property string|null $two_factor_secret Authenticator secret, encrypted (see TwoFactor)
+ * @property \Cake\I18n\DateTime|null $two_factor_since When the second factor was switched on
+ * @property int|null $two_factor_step Time step of the last code used
+ * @property string|null $two_factor_recovery JSON list of recovery code hashes
  * @property \Cake\I18n\DateTime|null $created
  * @property \Cake\I18n\DateTime|null $modified
  * @property array<\Crowd\Model\Entity\Role> $roles
@@ -53,6 +57,9 @@ class User extends Entity implements IdentityInterface
      */
     protected array $_hidden = [
         'password',
+        'two_factor_secret',
+        'two_factor_step',
+        'two_factor_recovery',
     ];
 
     /**
@@ -67,6 +74,16 @@ class User extends Entity implements IdentityInterface
         $file = $profile instanceof EntityInterface ? $profile->get('avatar') : null;
 
         return is_string($file) ? AvatarBehavior::url($file) : null;
+    }
+
+    /**
+     * Whether the user signs in with a second factor.
+     *
+     * @return bool
+     */
+    public function hasTwoFactor(): bool
+    {
+        return ($this->two_factor_since ?? null) !== null && ($this->two_factor_secret ?? null) !== null;
     }
 
     /**

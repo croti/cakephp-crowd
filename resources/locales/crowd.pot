@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
-"POT-Creation-Date: 2026-12-15 12:47+0000\n"
+"POT-Creation-Date: 2026-12-19 17:56+0000\n"
 "PO-Revision-Date: YYYY-mm-DD HH:MM+ZZZZ\n"
 "Last-Translator: NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <EMAIL@ADDRESS>\n"
@@ -14,58 +14,85 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:93
+#: ./plugins/Crowd/src/Controller/AccountController.php:126
 msgid "The e-mail address, user name or password is not correct."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:95
+#: ./plugins/Crowd/src/Controller/AccountController.php:128
 msgid "After several failed attempts an account is locked for a while. \"Forgot password\" unlocks it."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:118
+#: ./plugins/Crowd/src/Controller/AccountController.php:181
+msgid "No more codes by e-mail for this sign-in. Please start again."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/AccountController.php:191
+msgid "We sent a code to your e-mail address. It works for a few minutes."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/AccountController.php:208
 msgid "You are signed out."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:142
+#: ./plugins/Crowd/src/Controller/AccountController.php:232
 msgid "Almost done: we sent you an e-mail. Open its link to confirm your address."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:147
+#: ./plugins/Crowd/src/Controller/AccountController.php:237
 msgid "Your account is ready. Please sign in."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:152
-#: ./plugins/Crowd/src/Controller/AccountController.php:280
+#: ./plugins/Crowd/src/Controller/AccountController.php:242
+#: ./plugins/Crowd/src/Controller/AccountController.php:370
 #: ./plugins/Crowd/src/Controller/Manage/RolesController.php:67
 #: ./plugins/Crowd/src/Controller/Manage/RolesController.php:103
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:79
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:108
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:140
-#: ./plugins/Crowd/src/Controller/ProfileController.php:76
-#: ./plugins/Crowd/src/Controller/ProfileController.php:140
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:80
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:109
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:153
+#: ./plugins/Crowd/src/Controller/ProfileController.php:108
+#: ./plugins/Crowd/src/Controller/ProfileController.php:279
 msgid "Please check your entries."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:170
-#: ./plugins/Crowd/src/Controller/AccountController.php:244
+#: ./plugins/Crowd/src/Controller/AccountController.php:260
+#: ./plugins/Crowd/src/Controller/AccountController.php:334
 msgid "This link is not valid any more."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:178
+#: ./plugins/Crowd/src/Controller/AccountController.php:268
 msgid "Your e-mail address is confirmed. Please sign in."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:198
+#: ./plugins/Crowd/src/Controller/AccountController.php:288
 msgid "If the address belongs to an account, we sent a link to choose a new password."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:272
+#: ./plugins/Crowd/src/Controller/AccountController.php:362
 msgid "Welcome! Your account is ready."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/AccountController.php:276
+#: ./plugins/Crowd/src/Controller/AccountController.php:366
 msgid "Your new password is set. Please sign in."
 msgstr ""
+
+#: ./plugins/Crowd/src/Controller/AccountController.php:445
+msgid "Too many wrong codes. Please sign in again."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/AccountController.php:450
+#: ./plugins/Crowd/src/Controller/ProfileController.php:402
+msgid "The code is not correct."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/AccountController.php:528
+msgid "Please sign in again."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/AccountController.php:462
+msgid "You used a recovery code. {0} code is left; you can make new ones in your profile."
+msgid_plural "You used a recovery code. {0} codes are left; you can make new ones in your profile."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./plugins/Crowd/src/Controller/Component/OwnerComponent.php:62
 msgid "This record belongs to someone else."
@@ -100,115 +127,149 @@ msgstr ""
 msgid "Only super users may change super roles."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:75
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:76
 msgid "The user {0} is created."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:104
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:105
 msgid "The invitation to {0} is sent."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:136
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:149
 msgid "The user {0} is saved."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:173
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:221
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:363
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:186
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:255
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:397
 msgid "This is the last active super user."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:181
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:194
 msgid "{0} is blocked and signed out."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:182
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:202
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:195
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:215
 msgid "{0} may sign in again."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:227
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:236
+msgid "Two-factor sign-in of {0} is off."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:261
 msgid "The user {0} is deleted."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:247
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:281
 msgid "Unblock the user first."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:258
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:292
 msgid "The invitation is sent again."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:259
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:293
 msgid "The confirmation link is sent again."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:260
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:294
 msgid "A link to set a new password is sent."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:281
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:315
 msgid "Only active users can be impersonated."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:288
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:322
 msgid "Impersonation is not possible right now. Reload the page and try again."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:296
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:330
 msgid "You see the site as {0} now. Your profile page leads back."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:316
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:350
 msgid "You cannot do this to yourself."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:321
+#: ./plugins/Crowd/src/Controller/Manage/UsersController.php:355
 msgid "Only super users may change super users."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/ProfileController.php:62
+#: ./plugins/Crowd/src/Controller/PeopleController.php:71
+msgid "This page does not exist."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/PeopleController.php:75
+msgid "Member"
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/ProfileController.php:94
 msgid "Please enter your current password to change the e-mail address."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/ProfileController.php:72
+#: ./plugins/Crowd/src/Controller/ProfileController.php:104
 msgid "Your profile is saved."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/ProfileController.php:106
+#: ./plugins/Crowd/src/Controller/ProfileController.php:246
 msgid "You are yourself again."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/ProfileController.php:129
+#: ./plugins/Crowd/src/Controller/ProfileController.php:268
+#: ./plugins/Crowd/src/Controller/ProfileController.php:338
+#: ./plugins/Crowd/src/Controller/ProfileController.php:366
+#: ./plugins/Crowd/src/Controller/ProfileController.php:403
 msgid "The current password is not correct."
 msgstr ""
 
-#: ./plugins/Crowd/src/Controller/ProfileController.php:136
+#: ./plugins/Crowd/src/Controller/ProfileController.php:275
 msgid "Your password is changed."
 msgstr ""
 
-#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:96
+#: ./plugins/Crowd/src/Controller/ProfileController.php:332
+msgid "Two-factor sign-in is on."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/ProfileController.php:337
+msgid "The code is not correct. Check the time on your phone and try the next code."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/ProfileController.php:409
+msgid "Two-factor sign-in is off."
+msgstr ""
+
+#: ./plugins/Crowd/src/Controller/ProfileController.php:426
+msgid "{0} browser forgotten. It asks for the second factor again."
+msgid_plural "{0} browsers forgotten. They ask for the second factor again."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:99
 #: ./plugins/Crowd/templates/Account/login.php:12
 #: ./plugins/Crowd/templates/Account/login.php:35
 #: ./plugins/Crowd/templates/Account/register.php:37
+#: ./plugins/Crowd/templates/Account/verify.php:41
 msgid "Sign in"
 msgstr ""
 
-#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:109
+#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:112
 msgid "Signed in as this user"
 msgstr ""
 
-#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:118
-#: ./plugins/Crowd/templates/Profile/index.php:18
+#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:122
+#: ./plugins/Crowd/templates/Profile/index.php:30
 msgid "Back to my account"
 msgstr ""
 
-#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:124
-#: ./plugins/Crowd/templates/Profile/index.php:10
+#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:128
+#: ./plugins/Crowd/templates/Profile/index.php:19
 msgid "Your profile"
 msgstr ""
 
-#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:132
+#: ./plugins/Crowd/src/Integration/CronyxUserMenu.php:136
 #: ./plugins/Crowd/templates/element/crowd/manage_header.php:28
 msgid "Users and permissions"
 msgstr ""
@@ -225,100 +286,148 @@ msgstr ""
 msgid "Confirm your e-mail address"
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:69
-msgid "Signed in"
+#: ./plugins/Crowd/src/Mailer/UserMailer.php:73
+msgid "Your sign-in code"
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:70
-msgid "Sign-in failed"
+#: ./plugins/Crowd/src/Model/Behavior/AvatarBehavior.php:155
+msgid "Please choose a picture."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:71
-msgid "Signed out"
+#: ./plugins/Crowd/src/Model/Behavior/AvatarBehavior.php:164
+msgid "The picture may be at most {0}."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:72
-msgid "Registered"
+#: ./plugins/Crowd/src/Model/Behavior/AvatarBehavior.php:167
+msgid "The picture could not be uploaded."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:73
-msgid "E-mail confirmed"
-msgstr ""
-
-#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:74
-msgid "Password reset"
-msgstr ""
-
-#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:75
-msgid "Invited"
+#: ./plugins/Crowd/src/Model/Behavior/AvatarBehavior.php:170
+msgid "Please choose a picture of type {0}."
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:76
-msgid "Invitation accepted"
+msgid "Signed in"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:77
-msgid "Profile changed"
+msgid "Sign-in failed"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:78
-msgid "Password changed"
+msgid "Signed out"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:79
-msgid "User created"
+msgid "Registered"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:80
-msgid "User changed"
+msgid "E-mail confirmed"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:81
-msgid "User blocked"
+msgid "Password reset"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:82
-msgid "User unblocked"
+msgid "Invited"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:83
-msgid "User deleted"
+msgid "Invitation accepted"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:84
-msgid "Locked after failed sign-ins"
+msgid "Profile changed"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:85
-msgid "Lock lifted"
+msgid "Password changed"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:86
-msgid "Link sent"
+msgid "User created"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:87
-msgid "Role created"
+msgid "User changed"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:88
-msgid "Role changed"
+msgid "User blocked"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:89
-msgid "Role deleted"
+msgid "User unblocked"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:90
-msgid "Permissions changed"
+msgid "User deleted"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:91
-msgid "Signed in as user"
+msgid "Locked after failed sign-ins"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Entity/LogEntry.php:92
+msgid "Lock lifted"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:93
+msgid "Link sent"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:94
+msgid "Role created"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:95
+msgid "Role changed"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:96
+msgid "Role deleted"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:97
+msgid "Permissions changed"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:98
+msgid "Signed in as user"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:99
 msgid "Back from user"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:100
+msgid "Two-factor sign-in switched on"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:101
+msgid "Two-factor sign-in switched off"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:102
+msgid "Wrong second-factor code"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:103
+msgid "Sign-in code sent by e-mail"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:104
+msgid "Recovery code used"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:105
+msgid "New recovery codes"
+msgstr ""
+
+#: ./plugins/Crowd/src/Model/Entity/LogEntry.php:106
+msgid "Two-factor sign-in reset"
 msgstr ""
 
 #: ./plugins/Crowd/src/Model/Table/RolesTable.php:54
@@ -329,37 +438,41 @@ msgstr ""
 msgid "This alias is already in use."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:57
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:72
 msgid "Please enter a valid e-mail address."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:64
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:79
 msgid "Use letters, digits, dots, dashes and underscores only."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:68
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:83
 msgid "The user name must not contain \"@\"."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:72
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:117
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:87
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:132
 msgid "Please enter a password."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:129
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:144
 msgid "Please repeat the password."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:130
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:145
 msgid "The passwords do not match."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:197
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:212
 msgid "This e-mail address is already in use."
 msgstr ""
 
-#: ./plugins/Crowd/src/Model/Table/UsersTable.php:200
+#: ./plugins/Crowd/src/Model/Table/UsersTable.php:215
 msgid "This user name is already taken."
+msgstr ""
+
+#: ./plugins/Crowd/src/TwoFactor/TwoFactor.php:118
+msgid "Unknown browser"
 msgstr ""
 
 #: ./plugins/Crowd/src/Validation/PasswordRules.php:53
@@ -422,16 +535,16 @@ msgstr ""
 #: ./plugins/Crowd/templates/Account/choose_password.php:19
 #: ./plugins/Crowd/templates/Account/register.php:12
 #: ./plugins/Crowd/templates/Manage/Roles/form.php:18
-#: ./plugins/Crowd/templates/Manage/Users/form.php:33
+#: ./plugins/Crowd/templates/Manage/Users/form.php:39
 #: ./plugins/Crowd/templates/Manage/Users/index.php:70
 #: ./plugins/Crowd/templates/Manage/Users/invite.php:26
-#: ./plugins/Crowd/templates/Profile/index.php:28
+#: ./plugins/Crowd/templates/element/crowd/profile/account.php:13
 msgid "Name"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Account/choose_password.php:25
-#: ./plugins/Crowd/templates/Manage/Users/form.php:48
-#: ./plugins/Crowd/templates/Profile/password.php:24
+#: ./plugins/Crowd/templates/Manage/Users/form.php:54
+#: ./plugins/Crowd/templates/Profile/password.php:25
 msgid "New password"
 msgstr ""
 
@@ -460,9 +573,9 @@ msgstr ""
 
 #: ./plugins/Crowd/templates/Account/forgot.php:13
 #: ./plugins/Crowd/templates/Account/register.php:17
-#: ./plugins/Crowd/templates/Manage/Users/form.php:38
+#: ./plugins/Crowd/templates/Manage/Users/form.php:44
 #: ./plugins/Crowd/templates/Manage/Users/invite.php:22
-#: ./plugins/Crowd/templates/Profile/index.php:38
+#: ./plugins/Crowd/templates/element/crowd/profile/account.php:23
 msgid "E-mail address"
 msgstr ""
 
@@ -471,6 +584,7 @@ msgid "Send link"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Account/forgot.php:21
+#: ./plugins/Crowd/templates/Account/verify.php:51
 msgid "Back to sign-in"
 msgstr ""
 
@@ -484,7 +598,7 @@ msgstr ""
 
 #: ./plugins/Crowd/templates/Account/login.php:24
 #: ./plugins/Crowd/templates/Account/register.php:22
-#: ./plugins/Crowd/templates/Manage/Users/form.php:48
+#: ./plugins/Crowd/templates/Manage/Users/form.php:54
 msgid "Password"
 msgstr ""
 
@@ -500,6 +614,36 @@ msgstr ""
 #: ./plugins/Crowd/templates/Account/register.php:37
 msgid "Already registered?"
 msgstr ""
+
+#: ./plugins/Crowd/templates/Account/verify.php:15
+msgid "Second step"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Account/verify.php:17
+msgid "Enter the code from the e-mail, the code from your authenticator app or a recovery code."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Account/verify.php:18
+msgid "Enter the code from your authenticator app, or one of your recovery codes."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Account/verify.php:22
+msgid "Code"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Account/verify.php:45
+msgid "Send another code by e-mail"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Account/verify.php:45
+msgid "No phone at hand? Send a code by e-mail"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Account/verify.php:37
+msgid "Trust this browser for {0} day"
+msgid_plural "Trust this browser for {0} days"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./plugins/Crowd/templates/Manage/Log/index.php:13
 #: ./plugins/Crowd/templates/element/crowd/manage_header.php:24
@@ -529,7 +673,7 @@ msgid "Event"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Log/index.php:31
-#: ./plugins/Crowd/templates/Manage/Users/form.php:153
+#: ./plugins/Crowd/templates/Manage/Users/form.php:203
 #: ./plugins/Crowd/templates/Manage/Users/index.php:42
 #: ./plugins/Crowd/templates/Manage/Users/index.php:51
 msgid "All"
@@ -541,6 +685,7 @@ msgid "Filter"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Log/index.php:40
+#: ./plugins/Crowd/templates/Manage/Users/form.php:138
 #: ./plugins/Crowd/templates/Manage/Users/index.php:60
 msgid "Reset"
 msgstr ""
@@ -695,20 +840,23 @@ msgid "Super role: may do everything, without the matrix"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Roles/form.php:35
-#: ./plugins/Crowd/templates/Manage/Users/form.php:74
-#: ./plugins/Crowd/templates/Profile/index.php:49
+#: ./plugins/Crowd/templates/Manage/Users/form.php:81
+#: ./plugins/Crowd/templates/Manage/Users/form.php:105
+#: ./plugins/Crowd/templates/Profile/index.php:61
 msgid "Save"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Roles/form.php:36
-#: ./plugins/Crowd/templates/Manage/Users/form.php:75
+#: ./plugins/Crowd/templates/Manage/Users/form.php:82
+#: ./plugins/Crowd/templates/Manage/Users/form.php:106
 #: ./plugins/Crowd/templates/Manage/Users/invite.php:32
-#: ./plugins/Crowd/templates/Profile/password.php:38
+#: ./plugins/Crowd/templates/Profile/password.php:39
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:53
 msgid "Cancel"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Roles/index.php:24
-#: ./plugins/Crowd/templates/Manage/Users/form.php:21
+#: ./plugins/Crowd/templates/Manage/Users/form.php:25
 #: ./plugins/Crowd/templates/Manage/Users/index.php:26
 #: ./plugins/Crowd/templates/Manage/Users/invite.php:12
 #: ./plugins/Crowd/templates/element/crowd/manage_header.php:21
@@ -728,7 +876,7 @@ msgid "Edit"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Roles/index.php:67
-#: ./plugins/Crowd/templates/Manage/Users/form.php:136
+#: ./plugins/Crowd/templates/Manage/Users/form.php:186
 msgid "Delete"
 msgstr ""
 
@@ -741,95 +889,134 @@ msgstr ""
 msgid "There are no roles yet."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:18
+#: ./plugins/Crowd/templates/Manage/Users/form.php:22
 #: ./plugins/Crowd/templates/Manage/Users/index.php:24
 msgid "New user"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:42
-#: ./plugins/Crowd/templates/Profile/index.php:32
+#: ./plugins/Crowd/templates/Manage/Users/form.php:48
+#: ./plugins/Crowd/templates/element/crowd/profile/account.php:17
 msgid "User name"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:44
+#: ./plugins/Crowd/templates/Manage/Users/form.php:50
 msgid "Optional; to sign in instead of the e-mail address."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:54
+#: ./plugins/Crowd/templates/Manage/Users/form.php:60
 msgid "Leave empty to keep the password."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:59
-#: ./plugins/Crowd/templates/Manage/Users/form.php:86
+#: ./plugins/Crowd/templates/Manage/Users/form.php:65
+#: ./plugins/Crowd/templates/Manage/Users/form.php:116
 #: ./plugins/Crowd/templates/Manage/Users/index.php:40
 #: ./plugins/Crowd/templates/Manage/Users/index.php:72
 msgid "Status"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:61
+#: ./plugins/Crowd/templates/Manage/Users/form.php:67
 #: ./plugins/Crowd/templates/Manage/Users/index.php:28
 #: ./plugins/Crowd/templates/element/crowd/status.php:12
 msgid "Active"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:62
+#: ./plugins/Crowd/templates/Manage/Users/form.php:68
 #: ./plugins/Crowd/templates/Manage/Users/index.php:29
 #: ./plugins/Crowd/templates/element/crowd/status.php:13
 msgid "Pending"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:63
+#: ./plugins/Crowd/templates/Manage/Users/form.php:69
 #: ./plugins/Crowd/templates/Manage/Users/index.php:30
 #: ./plugins/Crowd/templates/element/crowd/status.php:14
 msgid "Blocked"
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Users/form.php:89
+msgid "Profile"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:95
+msgid "The public profile page is switched on."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:96
+msgid "The public profile page is switched off."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:98
+msgid "View"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:100
+msgid "Only the person can change this."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:119
 msgid "Locked until"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:94
+#: ./plugins/Crowd/templates/Manage/Users/form.php:124
 msgid "Unlock"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:101
+#: ./plugins/Crowd/templates/Manage/Users/form.php:132
+#: ./plugins/Crowd/templates/Profile/index.php:69
+#: ./plugins/Crowd/templates/Profile/two_factor.php:17
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:15
+msgid "Two-factor sign-in"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:135
+msgid "on"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:142
+msgid "Switch off the two-factor sign-in of {0}? Then the password alone signs in."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:147
+msgid "off"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:151
 #: ./plugins/Crowd/templates/Manage/Users/index.php:73
 msgid "Last sign-in"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:103
+#: ./plugins/Crowd/templates/Manage/Users/form.php:153
 msgid "Created"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:112
+#: ./plugins/Crowd/templates/Manage/Users/form.php:162
 msgid "Send password link"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:113
+#: ./plugins/Crowd/templates/Manage/Users/form.php:163
 msgid "Send invitation again"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:114
+#: ./plugins/Crowd/templates/Manage/Users/form.php:164
 msgid "Send confirmation again"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:122
+#: ./plugins/Crowd/templates/Manage/Users/form.php:172
 msgid "Sign in as this user"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:129
+#: ./plugins/Crowd/templates/Manage/Users/form.php:179
 msgid "Unblock"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:129
+#: ./plugins/Crowd/templates/Manage/Users/form.php:179
 msgid "Block"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:140
+#: ./plugins/Crowd/templates/Manage/Users/form.php:190
 msgid "Delete {0} for good?"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/form.php:151
+#: ./plugins/Crowd/templates/Manage/Users/form.php:201
 msgid "Recent activity"
 msgstr ""
 
@@ -846,11 +1033,11 @@ msgstr ""
 msgid "Since"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/index.php:96
+#: ./plugins/Crowd/templates/Manage/Users/index.php:101
 msgid "Locked"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Manage/Users/index.php:104
+#: ./plugins/Crowd/templates/Manage/Users/index.php:109
 msgid "No users found."
 msgstr ""
 
@@ -866,31 +1053,142 @@ msgstr ""
 msgid "Send invitation"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Profile/index.php:16
+#: ./plugins/Crowd/templates/Profile/index.php:28
 msgid "You are signed in as {0}."
 msgstr ""
 
-#: ./plugins/Crowd/templates/Profile/index.php:34
-msgid "Optional; you can sign in with it instead of the e-mail address."
-msgstr ""
-
-#: ./plugins/Crowd/templates/Profile/index.php:43
-#: ./plugins/Crowd/templates/Profile/password.php:17
-msgid "Current password"
-msgstr ""
-
-#: ./plugins/Crowd/templates/Profile/index.php:47
-msgid "Only needed for a new e-mail address."
-msgstr ""
-
-#: ./plugins/Crowd/templates/Profile/index.php:50
+#: ./plugins/Crowd/templates/Profile/index.php:63
 #: ./plugins/Crowd/templates/Profile/password.php:8
-#: ./plugins/Crowd/templates/Profile/password.php:37
+#: ./plugins/Crowd/templates/Profile/password.php:38
 msgid "Change password"
 msgstr ""
 
-#: ./plugins/Crowd/templates/Profile/password.php:32
+#: ./plugins/Crowd/templates/Profile/password.php:18
+#: ./plugins/Crowd/templates/Profile/two_factor.php:40
+#: ./plugins/Crowd/templates/Profile/two_factor.php:102
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:48
+#: ./plugins/Crowd/templates/element/crowd/profile/account.php:28
+msgid "Current password"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/password.php:33
 msgid "Repeat new password"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:23
+msgid "On since {0}. Signing in needs a code from your authenticator app."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:25
+msgid "Without the phone, a code by e-mail or a recovery code works as well."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:31
+#: ./plugins/Crowd/templates/Profile/two_factor_codes.php:13
+msgid "Recovery codes"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:47
+msgid "Make new codes"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:56
+msgid "Trusted browsers"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:58
+msgid "None. Tick \"Trust this browser\" when you sign in, and it asks for the code less often."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:66
+msgid "this browser"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:68
+msgid "Last used {0}, trusted until {1}"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:75
+msgid "Forget"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:82
+msgid "Forget all"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:91
+#: ./plugins/Crowd/templates/Profile/two_factor.php:107
+msgid "Switch off"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:92
+msgid "Then the password alone signs you in again."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:95
+msgid "Code from the app or a recovery code"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:111
+msgid "Back to your profile"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor.php:33
+msgid "{0} code left."
+msgid_plural "{0} codes left."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_codes.php:19
+msgid "Keep these codes in a safe place, e.g. print them or store them in your password manager. Each one signs you in once when your phone is not at hand. They are shown only now."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_codes.php:30
+msgid "Copied"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_codes.php:30
+msgid "Copy"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_codes.php:31
+msgid "Print"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_codes.php:32
+msgid "Done"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:20
+msgid "With it, signing in needs your password and a code from an authenticator app on your phone, such as Aegis, Google Authenticator, Microsoft Authenticator or 1Password. Whoever learns your password still cannot get in."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:23
+msgid "1. Scan the QR code with the app"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:25
+msgid "QR code for the authenticator app"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:27
+msgid "No camera? Enter this key in the app:"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:29
+msgid "Time-based, 6 digits, 30 seconds."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:36
+msgid "2. Confirm"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:39
+msgid "Code from the app"
+msgstr ""
+
+#: ./plugins/Crowd/templates/Profile/two_factor_setup.php:52
+msgid "Switch on"
 msgstr ""
 
 #: ./plugins/Crowd/templates/element/crowd/pagination.php:24
@@ -901,12 +1199,54 @@ msgstr ""
 msgid "{{start}}–{{end}} of {{count}}"
 msgstr ""
 
+#: ./plugins/Crowd/templates/element/crowd/profile/account.php:19
+msgid "Optional; you can sign in with it instead of the e-mail address."
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/account.php:32
+msgid "Only needed for a new e-mail address."
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/details.php:31
+msgid "Picture"
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/details.php:34
+msgid "{0}, at most {1}."
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/details.php:39
+msgid "Remove the picture"
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/details.php:47
+msgid "About the person"
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/details.php:47
+msgid "About you"
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/public.php:20
+msgid "Show my profile page publicly"
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/public.php:23
+msgid "Your name, picture and the text about you; never your e-mail address."
+msgstr ""
+
+#: ./plugins/Crowd/templates/element/crowd/profile/public.php:25
+msgid "View your public page"
+msgstr ""
+
 #: ./plugins/Crowd/templates/email/html/confirm_email.php:11
 #: ./plugins/Crowd/templates/email/html/invitation.php:11
 #: ./plugins/Crowd/templates/email/html/password_reset.php:11
+#: ./plugins/Crowd/templates/email/html/two_factor_code.php:12
 #: ./plugins/Crowd/templates/email/text/confirm_email.php:10
 #: ./plugins/Crowd/templates/email/text/invitation.php:10
 #: ./plugins/Crowd/templates/email/text/password_reset.php:10
+#: ./plugins/Crowd/templates/email/text/two_factor_code.php:11
 msgid "Hello {0},"
 msgstr ""
 
@@ -948,67 +1288,21 @@ msgstr ""
 msgid "The link works once and only for a short time. If you did not ask for it, ignore this e-mail; your password stays as it is."
 msgstr ""
 
-#: ./plugins/Crowd/templates/layout/manage.php:41
-msgid "Sign out"
+#: ./plugins/Crowd/templates/email/html/two_factor_code.php:13
+#: ./plugins/Crowd/templates/email/text/two_factor_code.php:14
+msgid "your code to sign in:"
 msgstr ""
 
-
-msgid "Please choose a picture."
+#: ./plugins/Crowd/templates/email/html/two_factor_code.php:15
+#: ./plugins/Crowd/templates/email/text/two_factor_code.php:20
+msgid "It works for {0} minutes. If you did not just try to sign in, change your password: somebody knows it."
 msgstr ""
 
-msgid "The picture may be at most {0}."
-msgstr ""
-
-msgid "The picture could not be uploaded."
-msgstr ""
-
-msgid "Please choose a picture of type {0}."
-msgstr ""
-
-msgid "Picture"
-msgstr ""
-
-msgid "{0}, at most {1}."
-msgstr ""
-
-msgid "Remove the picture"
-msgstr ""
-
-msgid "About you"
-msgstr ""
-
+#: ./plugins/Crowd/templates/layout/manage.php:16
 msgid "Home"
 msgstr ""
 
-msgid "Profile"
+#: ./plugins/Crowd/templates/layout/manage.php:43
+msgid "Sign out"
 msgstr ""
 
-msgid "About the person"
-msgstr ""
-
-msgid "This page does not exist."
-msgstr ""
-
-msgid "Member"
-msgstr ""
-
-msgid "Show my profile page publicly"
-msgstr ""
-
-msgid "Your name, picture and the text about you; never your e-mail address."
-msgstr ""
-
-msgid "View your public page"
-msgstr ""
-
-msgid "The public profile page is switched on."
-msgstr ""
-
-msgid "The public profile page is switched off."
-msgstr ""
-
-msgid "View"
-msgstr ""
-
-msgid "Only the person can change this."
-msgstr ""

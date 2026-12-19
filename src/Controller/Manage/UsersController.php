@@ -12,6 +12,7 @@ use Crowd\Model\Entity\Role;
 use Crowd\Model\Entity\Token;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
+use Crowd\TwoFactor\TwoFactor;
 use Throwable;
 use function Cake\I18n\__d;
 
@@ -212,6 +213,27 @@ class UsersController extends AppController
         $this->Users->unlock($user);
         $this->audit(LogEntry::USER_UNLOCKED, $user->email);
         $this->Flash->success(__d('crowd', '{0} may sign in again.', $user->display_name));
+
+        return $this->redirect(['action' => 'edit', $id]);
+    }
+
+    /**
+     * Switch off a user's second factor, e.g. phone and recovery codes lost
+     * (POST). The user signs in with the password and may set it up again.
+     *
+     * @param string $id User id
+     * @return \Cake\Http\Response|null
+     */
+    public function resetTwoFactor(string $id): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        $user = $this->Users->get($id, contain: ['Roles']);
+        if (!$this->mayTouch($user)) {
+            return $this->redirect(['action' => 'index']);
+        }
+        (new TwoFactor())->disable($user);
+        $this->audit(LogEntry::TWO_FACTOR_RESET, $user->email);
+        $this->Flash->success(__d('crowd', 'Two-factor sign-in of {0} is off.', $user->display_name));
 
         return $this->redirect(['action' => 'edit', $id]);
     }

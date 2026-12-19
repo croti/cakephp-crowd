@@ -3,10 +3,13 @@ declare(strict_types=1);
 
 namespace Crowd\Controller;
 
+use Authentication\Authenticator\FormAuthenticator;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
+use Cake\Http\Cookie\Cookie;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
+use Cake\Utility\Security;
 use Crowd\CrowdPlugin;
 use Crowd\Mailer\UserMailer;
 use Crowd\Model\Entity\LogEntry;
@@ -14,18 +17,37 @@ use Crowd\Model\Entity\Token;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\TokensTable;
 use Crowd\Model\Table\UsersTable;
+use Crowd\TwoFactor\TwoFactor;
 use Crowd\Validation\PasswordRules;
+use DateTimeImmutable;
 use function Cake\I18n\__d;
+use function Cake\I18n\__dn;
 
 /**
- * Pages for guests: sign-in, sign-out, registration and its confirmation,
- * password reset, accepting an invitation.
+ * Pages for guests: sign-in (with the second factor), sign-out,
+ * registration and its confirmation, password reset, accepting an invitation.
  */
 class AccountController extends AppController
 {
     protected UsersTable $Users;
 
     protected TokensTable $Tokens;
+
+    protected TwoFactor $TwoFactor;
+
+    /**
+     * Session key of a sign-in that waits for the second factor.
+     */
+    public const PENDING = 'Crowd.TwoFactor';
+
+    /**
+     * Minutes to enter the second factor, wrong codes allowed, e-mails allowed.
+     */
+    public const PENDING_MINUTES = 10;
+
+    public const PENDING_TRIES = 5;
+
+    public const PENDING_MAILS = 3;
 
     /**
      * @return void
@@ -34,8 +56,9 @@ class AccountController extends AppController
     {
         parent::initialize();
         $this->Authentication->allowUnauthenticated([
-            'login', 'logout', 'register', 'confirm', 'forgot', 'reset', 'accept',
+            'login', 'logout', 'register', 'confirm', 'forgot', 'reset', 'accept', 'verify', 'sendCode',
         ]);
+        $this->TwoFactor = new TwoFactor();
         /** @var \Crowd\Model\Table\UsersTable $users */
         $users = $this->fetchTable('Crowd.Users');
         $this->Users = $users;
@@ -63,18 +86,28 @@ class AccountController extends AppController
     public function login(): ?Response
     {
         $this->request->allowMethod(['get', 'post']);
+        // The form of the second factor posts here: only at the sign-in
+        // address does "stay signed in" set its cookie.
+        if ($this->request->is('post') && $this->request->getData('crowd_code') !== null) {
+            return $this->submitCode();
+        }
         $result = $this->Authentication->getResult();
 
         if ($result !== null && $result->isValid()) {
-            if ($this->request->is('post')) {
+            $target = $this->Authentication->getLoginRedirect()
+                ?? (string)Configure::read('Crowd.account.loginRedirect', '/');
+            $byPassword = $this->Authentication->getAuthenticationService()->getAuthenticationProvider()
+                instanceof FormAuthenticator;
+            if ($this->request->is('post') && $byPassword) {
                 $user = $this->Authentication->getIdentity()?->getOriginalData();
+                if ($user instanceof User && $this->needsSecondFactor($user)) {
+                    return $this->startSecondFactor($user, $target);
+                }
                 if ($user instanceof User) {
                     $this->Users->recordLogin($user);
                     $this->logEvent(LogEntry::LOGIN, $user);
                 }
             }
-            $target = $this->Authentication->getLoginRedirect()
-                ?? (string)Configure::read('Crowd.account.loginRedirect', '/');
 
             return $this->redirect($target);
         }
@@ -101,6 +134,63 @@ class AccountController extends AppController
         $this->set('remember', is_string(Configure::read('Crowd.remember.cookie')));
 
         return null;
+    }
+
+    /**
+     * Second step of the sign-in: the code from the authenticator app, a
+     * recovery code or a code by e-mail. The form posts to `login`.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function verify(): ?Response
+    {
+        $this->request->allowMethod(['get']);
+        $user = $this->pendingUser();
+        if ($user === null) {
+            return $this->restart();
+        }
+        $pending = (array)$this->request->getSession()->read(self::PENDING);
+        $this->set([
+            'remember' => !empty($pending['remember']),
+            'trustDays' => TwoFactor::trustDays(),
+            'mailAllowed' => TwoFactor::mailAllowed() && (int)($pending['mails'] ?? 0) < self::PENDING_MAILS,
+            'mailSent' => isset($pending['mail']),
+        ]);
+
+        return null;
+    }
+
+    /**
+     * Sends a sign-in code by e-mail, for when the phone is not at hand.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function sendCode(): ?Response
+    {
+        $this->request->allowMethod(['post']);
+        if (!TwoFactor::mailAllowed()) {
+            throw new NotFoundException();
+        }
+        $user = $this->pendingUser();
+        if ($user === null) {
+            return $this->restart();
+        }
+        $session = $this->request->getSession();
+        $pending = (array)$session->read(self::PENDING);
+        if ((int)($pending['mails'] ?? 0) >= self::PENDING_MAILS) {
+            $this->Flash->error(__d('crowd', 'No more codes by e-mail for this sign-in. Please start again.'));
+
+            return $this->redirect(['action' => 'verify']);
+        }
+        $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $pending['mail'] = $this->mailHash($code);
+        $pending['mails'] = (int)($pending['mails'] ?? 0) + 1;
+        $session->write(self::PENDING, $pending);
+        (new UserMailer())->send('twoFactorCode', [$user, $code]);
+        $this->logEvent(LogEntry::TWO_FACTOR_MAIL, null, $user->email);
+        $this->Flash->success(__d('crowd', 'We sent a code to your e-mail address. It works for a few minutes.'));
+
+        return $this->redirect(['action' => 'verify']);
     }
 
     /**
@@ -284,6 +374,169 @@ class AccountController extends AppController
         $this->viewBuilder()->setTemplate('choose_password');
 
         return null;
+    }
+
+    /**
+     * Whether this sign-in needs the second factor: switched on, and the
+     * browser not trusted.
+     *
+     * @param \Crowd\Model\Entity\User $user User who gave the right password
+     * @return bool
+     */
+    protected function needsSecondFactor(User $user): bool
+    {
+        if (!TwoFactor::available() || !$user->hasTwoFactor()) {
+            return false;
+        }
+        $token = $this->request->getCookie(TwoFactor::cookieName());
+
+        return !$this->TwoFactor->isTrusted($user, is_string($token) ? $token : null);
+    }
+
+    /**
+     * The password was right: undo the sign-in until the second factor is in.
+     *
+     * @param \Crowd\Model\Entity\User $user User
+     * @param string $target Where to go afterwards
+     * @return \Cake\Http\Response|null
+     */
+    protected function startSecondFactor(User $user, string $target): ?Response
+    {
+        $remember = !empty($this->request->getData('remember_me'));
+        $this->Authentication->logout();
+        $this->request->getSession()->write(self::PENDING, [
+            'id' => $user->id,
+            'at' => time(),
+            'redirect' => $target,
+            'remember' => $remember,
+            'tries' => 0,
+            'mails' => 0,
+        ]);
+
+        return $this->redirect(['action' => 'verify']);
+    }
+
+    /**
+     * Checks the code of the second step and finishes the sign-in.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    protected function submitCode(): ?Response
+    {
+        $user = $this->pendingUser();
+        if ($user === null) {
+            return $this->restart();
+        }
+        $session = $this->request->getSession();
+        $pending = (array)$session->read(self::PENDING);
+        $code = trim((string)$this->request->getData('crowd_code'));
+
+        $kind = $code === '' ? null : $this->TwoFactor->check($user, $code);
+        $mailHash = $pending['mail'] ?? null;
+        if ($kind === null && is_string($mailHash) && preg_match('/^\d{6}$/', $code)) {
+            $kind = hash_equals($mailHash, $this->mailHash($code)) ? 'mail' : null;
+        }
+        if ($kind === null) {
+            $pending['tries'] = (int)($pending['tries'] ?? 0) + 1;
+            $this->logEvent(LogEntry::TWO_FACTOR_FAILED, null, $user->email);
+            if ($pending['tries'] >= self::PENDING_TRIES) {
+                $session->delete(self::PENDING);
+                $this->Users->recordFailure($user->email);
+                $this->Flash->error(__d('crowd', 'Too many wrong codes. Please sign in again.'));
+
+                return $this->redirect(['action' => 'login']);
+            }
+            $session->write(self::PENDING, $pending);
+            $this->Flash->error(__d('crowd', 'The code is not correct.'));
+
+            return $this->redirect(['action' => 'verify']);
+        }
+
+        $session->delete(self::PENDING);
+        $this->Authentication->setIdentity($user);
+        $this->Users->recordLogin($user);
+        $this->logEvent(LogEntry::LOGIN, $user, null, ['second_factor' => $kind]);
+        if ($kind === TwoFactor::RECOVERY) {
+            $left = $this->TwoFactor->recoveryLeft($user);
+            $this->logEvent(LogEntry::TWO_FACTOR_RECOVERY_USED, $user, $user->email, ['left' => $left]);
+            $this->Flash->info(__dn(
+                'crowd',
+                'You used a recovery code. {0} code is left; you can make new ones in your profile.',
+                'You used a recovery code. {0} codes are left; you can make new ones in your profile.',
+                $left,
+                $left,
+            ));
+        }
+        if (!empty($this->request->getData('trust')) && TwoFactor::trustDays() > 0) {
+            $this->trustBrowser($user);
+        }
+
+        return $this->redirect((string)($pending['redirect'] ?? '/'));
+    }
+
+    /**
+     * Sets the cookie of a trusted browser.
+     *
+     * @param \Crowd\Model\Entity\User $user User
+     * @return void
+     */
+    protected function trustBrowser(User $user): void
+    {
+        $token = $this->TwoFactor->trust($user, TwoFactor::label($this->request->getHeaderLine('User-Agent')));
+        $this->response = $this->response->withCookie(Cookie::create(TwoFactor::cookieName(), $token, [
+            'expires' => new DateTimeImmutable('+' . TwoFactor::trustDays() . ' days'),
+            'path' => $this->request->getAttribute('webroot') ?: '/',
+            'secure' => $this->request->is('https'),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]));
+    }
+
+    /**
+     * The user of a sign-in waiting for the second factor, or null (none,
+     * too old, account no longer active).
+     *
+     * @return \Crowd\Model\Entity\User|null
+     */
+    protected function pendingUser(): ?User
+    {
+        $session = $this->request->getSession();
+        $pending = $session->read(self::PENDING);
+        if (!is_array($pending) || (int)($pending['at'] ?? 0) < time() - self::PENDING_MINUTES * 60) {
+            $session->delete(self::PENDING);
+
+            return null;
+        }
+        /** @var \Crowd\Model\Entity\User|null $user */
+        $user = $this->Users->find('signIn')->where(['Users.id' => (int)($pending['id'] ?? 0)])->first();
+        if ($user === null || !$user->hasTwoFactor()) {
+            $session->delete(self::PENDING);
+
+            return null;
+        }
+
+        return $user;
+    }
+
+    /**
+     * Back to the sign-in form, the waiting sign-in is gone.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    protected function restart(): ?Response
+    {
+        $this->Flash->error(__d('crowd', 'Please sign in again.'));
+
+        return $this->redirect(['action' => 'login']);
+    }
+
+    /**
+     * @param string $code Code from the e-mail
+     * @return string
+     */
+    protected function mailHash(string $code): string
+    {
+        return hash_hmac('sha256', $code, Security::getSalt() . '|crowd-mail-code');
     }
 
     /**

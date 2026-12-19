@@ -12,6 +12,7 @@
  */
 use Cake\Core\Configure;
 use Crowd\CrowdPlugin;
+use Crowd\TwoFactor\TwoFactor;
 use function Cake\Core\h;
 use function Cake\I18n\__d;
 
@@ -63,6 +64,13 @@ $hasProfile = CrowdPlugin::profileTable() !== null && is_string($details) && $de
                 CrowdPlugin::profileUrl('password'),
                 ['class' => 'btn btn-link'],
             ) ?>
+            <?php if (TwoFactor::available()) : ?>
+                <?= $this->Html->link(
+                    __d('crowd', 'Two-factor sign-in') . ($user->hasTwoFactor() ? ' ✓' : ''),
+                    CrowdPlugin::profileUrl('twoFactor'),
+                    ['class' => 'btn btn-link'],
+                ) ?>
+            <?php endif; ?>
         </div>
         <?= $this->Form->end() ?>
     </div>

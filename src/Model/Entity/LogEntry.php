@@ -44,6 +44,13 @@ class LogEntry extends Entity
     public const PERMISSIONS_CHANGED = 'permissions_changed';
     public const IMPERSONATION_STARTED = 'impersonation_started';
     public const IMPERSONATION_STOPPED = 'impersonation_stopped';
+    public const TWO_FACTOR_ENABLED = 'two_factor_enabled';
+    public const TWO_FACTOR_DISABLED = 'two_factor_disabled';
+    public const TWO_FACTOR_FAILED = 'two_factor_failed';
+    public const TWO_FACTOR_MAIL = 'two_factor_mail';
+    public const TWO_FACTOR_RECOVERY_USED = 'two_factor_recovery_used';
+    public const TWO_FACTOR_CODES_RENEWED = 'two_factor_codes_renewed';
+    public const TWO_FACTOR_RESET = 'two_factor_reset';
 
     /**
      * @var array<string, bool>
@@ -90,6 +97,13 @@ class LogEntry extends Entity
             self::PERMISSIONS_CHANGED => __d('crowd', 'Permissions changed'),
             self::IMPERSONATION_STARTED => __d('crowd', 'Signed in as user'),
             self::IMPERSONATION_STOPPED => __d('crowd', 'Back from user'),
+            self::TWO_FACTOR_ENABLED => __d('crowd', 'Two-factor sign-in switched on'),
+            self::TWO_FACTOR_DISABLED => __d('crowd', 'Two-factor sign-in switched off'),
+            self::TWO_FACTOR_FAILED => __d('crowd', 'Wrong second-factor code'),
+            self::TWO_FACTOR_MAIL => __d('crowd', 'Sign-in code sent by e-mail'),
+            self::TWO_FACTOR_RECOVERY_USED => __d('crowd', 'Recovery code used'),
+            self::TWO_FACTOR_CODES_RENEWED => __d('crowd', 'New recovery codes'),
+            self::TWO_FACTOR_RESET => __d('crowd', 'Two-factor sign-in reset'),
             default => $event,
         };
     }

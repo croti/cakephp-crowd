@@ -62,6 +62,22 @@ class UserMailer extends Mailer
     }
 
     /**
+     * Sign-in code when the authenticator app is not at hand.
+     *
+     * @param \Crowd\Model\Entity\User $user User
+     * @param string $code Six digits
+     * @return void
+     */
+    public function twoFactorCode(User $user, string $code): void
+    {
+        $subject = __d('crowd', 'Your sign-in code');
+        $this->setTo($user->email, $user->name ?: null)
+            ->setSubject($subject)
+            ->setViewVars(['user' => $user, 'code' => $code, 'subject' => $subject])
+            ->viewBuilder()->setTemplate('Crowd.two_factor_code');
+    }
+
+    /**
      * @param \Crowd\Model\Entity\User $user Recipient
      * @param string $template Template name
      * @param string $subject Subject
