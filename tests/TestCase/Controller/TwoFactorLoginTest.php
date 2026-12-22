@@ -257,6 +257,16 @@ class TwoFactorLoginTest extends TestCase
         $this->assertSessionNotHasKey('Auth');
     }
 
+    public function testTrustedCookieIsSecureBehindAProxy(): void
+    {
+        $this->configRequest(['headers' => ['X-Forwarded-Proto' => 'https']]);
+        $this->password();
+        $this->configRequest(['headers' => ['X-Forwarded-Proto' => 'https']]);
+        $this->post('/login', ['crowd_code' => $this->appCode(), 'trust' => '1']);
+
+        $this->assertTrue($this->_response->getCookie('CrowdTrusted')['secure'] ?? null);
+    }
+
     public function testTrustThisBrowser(): void
     {
         $this->password();
@@ -266,6 +276,7 @@ class TwoFactorLoginTest extends TestCase
         $this->assertNotNull($cookie);
         $this->assertTrue($cookie['httponly']);
         $this->assertSame('Lax', $cookie['samesite']);
+        $this->assertFalse($cookie['secure']);
         $this->assertGreaterThan(time() + 29 * 86400, $cookie['expires']);
 
         // Next time the password is enough.

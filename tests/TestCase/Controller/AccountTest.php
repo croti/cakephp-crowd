@@ -128,6 +128,27 @@ class AccountTest extends TestCase
         // Set as an encrypted header, not in the response's cookie collection.
         $this->assertHeaderContains('Set-Cookie', 'CrowdRemember=Q2FrZQ');
         $this->assertHeaderContains('Set-Cookie', 'httponly');
+        $this->assertHeaderContains('Set-Cookie', 'samesite=Lax');
+        // Over plain http the browser must still get it back.
+        $this->assertHeaderNotContains('Set-Cookie', 'secure');
+    }
+
+    public function testStaySignedInIsSecureOverHttps(): void
+    {
+        $this->configRequest(['environment' => ['HTTPS' => 'on']]);
+        $this->post('/login', ['identity' => 'ann', 'password' => 'secret123', 'remember_me' => '1']);
+
+        $this->assertHeaderContains('Set-Cookie', 'CrowdRemember=Q2FrZQ');
+        $this->assertHeaderContains('Set-Cookie', 'secure');
+    }
+
+    public function testStaySignedInIsSecureBehindAProxy(): void
+    {
+        $this->configRequest(['headers' => ['X-Forwarded-Proto' => 'https']]);
+        $this->post('/login', ['identity' => 'ann', 'password' => 'secret123', 'remember_me' => '1']);
+
+        $this->assertHeaderContains('Set-Cookie', 'CrowdRemember=Q2FrZQ');
+        $this->assertHeaderContains('Set-Cookie', 'secure');
     }
 
     public function testTheCookieSignsInAgain(): void

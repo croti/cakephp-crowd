@@ -10,6 +10,7 @@ use Cake\Http\Cookie\Cookie;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\Utility\Security;
+use Crowd\Auth\CrowdAuthenticationProvider;
 use Crowd\CrowdPlugin;
 use Crowd\Mailer\UserMailer;
 use Crowd\Model\Entity\LogEntry;
@@ -486,7 +487,7 @@ class AccountController extends AppController
         $this->response = $this->response->withCookie(Cookie::create(TwoFactor::cookieName(), $token, [
             'expires' => new DateTimeImmutable('+' . TwoFactor::trustDays() . ' days'),
             'path' => $this->request->getAttribute('webroot') ?: '/',
-            'secure' => $this->request->is('https'),
+            'secure' => CrowdAuthenticationProvider::isHttps($this->request),
             'httponly' => true,
             'samesite' => 'Lax',
         ]));

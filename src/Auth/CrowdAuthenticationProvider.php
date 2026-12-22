@@ -7,6 +7,7 @@ use Authentication\AuthenticationService;
 use Authentication\AuthenticationServiceInterface;
 use Authentication\AuthenticationServiceProviderInterface;
 use Cake\Core\Configure;
+use Cake\Http\ServerRequest;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -15,7 +16,8 @@ use Psr\Http\Message\ServerRequestInterface;
  * - the session keeps only the user id and loads the user on each request,
  *   so blocking a user takes effect at once,
  * - the sign-in form accepts the e-mail address or the user name,
- * - "stay signed in" sets an encrypted cookie.
+ * - "stay signed in" sets an encrypted cookie (HttpOnly, SameSite=Lax, and
+ *   Secure when the request came over https).
  *
  * Only active users can sign in (finder `active`).
  */
@@ -79,6 +81,8 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
                     'name' => $cookie,
                     'expires' => (string)Configure::read('Crowd.remember.expires', '+30 days'),
                     'httponly' => true,
+                    'secure' => static::isHttps($request),
+                    'samesite' => 'Lax',
                 ],
                 'identifier' => [
                     'className' => 'Authentication.Password',
@@ -94,6 +98,23 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
             'queryParam' => 'redirect',
             'redirectValidation' => ['enabled' => true],
         ]);
+    }
+
+    /**
+     * Whether the request came over https, also behind a proxy that says so
+     * in `X-Forwarded-Proto` (it only decides whether cookies are Secure).
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request Request
+     * @return bool
+     */
+    public static function isHttps(ServerRequestInterface $request): bool
+    {
+        if ($request instanceof ServerRequest && $request->is('https')) {
+            return true;
+        }
+
+        return $request->getUri()->getScheme() === 'https'
+            || strtolower(trim($request->getHeaderLine('X-Forwarded-Proto'))) === 'https';
     }
 
     /**

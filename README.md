@@ -391,7 +391,7 @@ Defaults are in `config/crowd.php`; override any key under `Crowd` in your app's
 ],
 ```
 
-The "stay signed in" cookie is encrypted with your app's security salt.
+The "stay signed in" cookie is encrypted with your app's security salt. It is HttpOnly and SameSite=Lax, and Secure when the request came over https (also behind a proxy that sends `X-Forwarded-Proto: https`); the same goes for the cookie of trusted browsers.
 
 ## Translations
 
