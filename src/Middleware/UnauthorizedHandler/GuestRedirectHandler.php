@@ -13,7 +13,8 @@ use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Guests who may not open a page go to the sign-in page (and come back
- * after signing in); signed-in users get "403 Forbidden".
+ * after signing in), for GET and HEAD; other methods and signed-in users get
+ * "403 Forbidden".
  */
 class GuestRedirectHandler implements HandlerInterface
 {
@@ -29,7 +30,9 @@ class GuestRedirectHandler implements HandlerInterface
         array $options = [],
     ): ResponseInterface {
         $login = CrowdAuthenticationProvider::loginUrl();
-        if ($request->getAttribute('identity') !== null || $login === null || $request->getMethod() !== 'GET') {
+        // HEAD like GET (monitors, link checkers): a redirect, not a 403 in the error log
+        $reading = in_array($request->getMethod(), ['GET', 'HEAD'], true);
+        if ($request->getAttribute('identity') !== null || $login === null || !$reading) {
             throw $exception;
         }
 

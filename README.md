@@ -162,7 +162,7 @@ Crowd checks every request. **Everything is closed by default**: an action is op
 4. **Super role**: may open everything.
 5. **The matrix**: a role of the user has a permission for the action.
 
-Guests who may not open a page are sent to the sign-in page and come back after signing in; signed-in users get a 403 error.
+Guests who may not open a page are sent to the sign-in page and come back after signing in (for GET and HEAD requests, so monitors and link checkers get a redirect too); other requests of guests and signed-in users get a 403 error.
 
 ```php
 'Crowd' => [

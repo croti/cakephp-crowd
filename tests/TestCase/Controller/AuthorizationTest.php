@@ -74,6 +74,21 @@ class AuthorizationTest extends TestCase
         $this->assertRedirect('/login?redirect=%2Fadmin%2Farticles');
     }
 
+    public function testGuestsHeadGoesToTheSignInToo(): void
+    {
+        $this->head('/admin/articles');
+
+        $this->assertRedirect('/login?redirect=%2Fadmin%2Farticles');
+    }
+
+    public function testGuestsPostIsForbidden(): void
+    {
+        $this->enableCsrfToken();
+        $this->post('/admin/articles');
+
+        $this->assertResponseCode(403);
+    }
+
     public function testPublicActions(): void
     {
         $this->get('/open');
