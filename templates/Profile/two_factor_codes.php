@@ -27,8 +27,9 @@ $this->assign('title', __d('crowd', 'Recovery codes'));
                 </ul>
             </div>
         </div>
-        <button type="button" class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText([...document.querySelectorAll('#crowd-codes li')].map(e => e.textContent).join('\n')).then(() => { this.textContent = <?= h(json_encode(__d('crowd', 'Copied'))) ?>; })"><?= __d('crowd', 'Copy') ?></button>
-        <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><?= __d('crowd', 'Print') ?></button>
+        <button type="button" class="btn btn-outline-secondary" data-crowd-copy="#crowd-codes li" data-crowd-copied="<?= h(__d('crowd', 'Copied')) ?>"><?= __d('crowd', 'Copy') ?></button>
+        <button type="button" class="btn btn-outline-secondary" data-crowd-print><?= __d('crowd', 'Print') ?></button>
         <?= $this->Html->link(__d('crowd', 'Done'), CrowdPlugin::profileUrl('twoFactor'), ['class' => 'btn btn-primary']) ?>
     </div>
 </div>
+<?= $this->Html->script('Crowd.crowd-2fa', ['type' => 'module']) ?>

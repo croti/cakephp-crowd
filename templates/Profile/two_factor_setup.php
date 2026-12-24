@@ -56,11 +56,4 @@ $this->assign('title', __d('crowd', 'Two-factor sign-in'));
         </div>
     </div>
 </div>
-<script type="module">
-import qrcode from '<?= $this->Url->assetUrl('Crowd.qrcode.mjs', ['pathPrefix' => 'js/']) ?>';
-const box = document.getElementById('crowd-qr');
-const qr = qrcode(0, 'M');
-qr.addData(box.dataset.uri);
-qr.make();
-box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-</script>
+<?= $this->Html->script('Crowd.crowd-2fa', ['type' => 'module']) ?>

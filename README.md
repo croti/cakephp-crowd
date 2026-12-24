@@ -280,6 +280,8 @@ No rate limit per IP address is built in: use the web server or a proxy for that
 
 **Two-factor sign-in.** See [below](#two-factor-sign-in).
 
+**Content Security Policy.** The profile pages need no inline scripts (the two-factor pages load `crowd-2fa.js`), so they work under `script-src 'self'`. Inside the Cronyx layouts, the sign-out and management buttons built with `postLink()` work under it too, because `cronyx.js` handles them. Crowd's own fallback layouts load Bootstrap from a CDN and are not meant for a strict policy.
+
 **Password rules** for new passwords, in `Crowd.password`: `minLength` (8), `digits`, `mixedCase`, `symbols` (off), `notPersonal` (not the e-mail address, user name or name; on), `notCommon` (not one of the most common passwords; on). Forms show the rules below the password field.
 
 ### Two-factor sign-in

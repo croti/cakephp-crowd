@@ -100,13 +100,31 @@ class TwoFactorProfileTest extends TestCase
         $this->assertIsString($secret);
         $this->assertResponseContains('data-uri="otpauth://totp/');
         $this->assertResponseContains(h(trim(chunk_split($secret, 4, ' '))));
-        $this->assertResponseContains("'/crowd/js/qrcode.mjs'");
+        // no inline script (Content Security Policy): the QR code comes from a file
+        $this->assertResponseContains('<script src="/crowd/js/crowd-2fa.js" type="module"></script>');
+        $this->assertNoInlineScripts();
         $this->assertResponseContains('name="current_password"');
 
         // The same secret on reload, until it is confirmed.
         $this->carrySession();
         $this->get('/profile/two-factor');
         $this->assertResponseContains(h(trim(chunk_split($secret, 4, ' '))));
+    }
+
+    /**
+     * The page needs no inline script and no event handler attribute (the
+     * fallback layout around it is not checked).
+     *
+     * @return void
+     */
+    protected function assertNoInlineScripts(): void
+    {
+        $body = (string)$this->_response->getBody();
+        $start = strpos($body, 'class="crowd-profile');
+        $this->assertNotFalse($start);
+        $body = substr($body, $start);
+        $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/', $body);
+        $this->assertDoesNotMatchRegularExpression('/\son[a-z]+=/i', $body);
     }
 
     /**
@@ -144,6 +162,9 @@ class TwoFactorProfileTest extends TestCase
         $this->get('/profile/two-factor/codes');
         $this->assertResponseOk();
         $this->assertSame(10, preg_match_all('/<li class="col">[a-z2-9]{5}-[a-z2-9]{5}<\/li>/', (string)$this->_response->getBody()));
+        $this->assertResponseContains('data-crowd-copy="#crowd-codes li" data-crowd-copied="Copied"');
+        $this->assertResponseContains('data-crowd-print');
+        $this->assertNoInlineScripts();
         $this->carrySession();
         $this->get('/profile/two-factor/codes');
         $this->assertRedirect('/profile/two-factor');
