@@ -354,9 +354,10 @@ class UsersTable extends Table
      * and lock the account when `Crowd.lockout.attempts` is reached.
      *
      * @param string $identity What was typed in
+     * @param int|null $attempts Lock after this many instead of `Crowd.lockout.attempts`
      * @return \Crowd\Model\Entity\User|null The user, if this attempt locked them
      */
-    public function recordFailure(string $identity): ?User
+    public function recordFailure(string $identity, ?int $attempts = null): ?User
     {
         $identity = trim($identity);
         if ($identity === '') {
@@ -373,7 +374,7 @@ class UsersTable extends Table
         }
 
         $user->failed_logins = $user->failed_logins + 1;
-        $attempts = (int)Configure::read('Crowd.lockout.attempts', 0);
+        $attempts ??= (int)Configure::read('Crowd.lockout.attempts', 0);
         $locked = $attempts > 0 && $user->failed_logins >= $attempts;
         if ($locked) {
             $user->locked_until = new DateTime((string)Configure::read('Crowd.lockout.duration', '+15 minutes'));

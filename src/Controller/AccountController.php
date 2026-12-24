@@ -51,6 +51,12 @@ class AccountController extends AppController
     public const PENDING_MAILS = 3;
 
     /**
+     * Wrong codes in a row that lock the account when `Crowd.lockout` is
+     * switched off: guessing codes stays bounded.
+     */
+    public const CODE_LOCKOUT_ATTEMPTS = 10;
+
+    /**
      * @return void
      */
     public function initialize(): void
@@ -88,8 +94,11 @@ class AccountController extends AppController
     {
         $this->request->allowMethod(['get', 'post']);
         // The form of the second factor posts here: only at the sign-in
-        // address does "stay signed in" set its cookie.
-        if ($this->request->is('post') && $this->request->getData('crowd_code') !== null) {
+        // address does "stay signed in" set its cookie. It sends the code
+        // alone; a code next to identity or password is ignored, so such a
+        // post is a sign-in by password with second factor and counted
+        // failures like any other.
+        if ($this->request->is('post') && $this->isCodeStep()) {
             return $this->submitCode();
         }
         $result = $this->Authentication->getResult();
@@ -135,6 +144,19 @@ class AccountController extends AppController
         $this->set('remember', is_string(Configure::read('Crowd.remember.cookie')));
 
         return null;
+    }
+
+    /**
+     * Whether the post comes from the form of the second step: a code and
+     * no password step fields.
+     *
+     * @return bool
+     */
+    protected function isCodeStep(): bool
+    {
+        return $this->request->getData('crowd_code') !== null
+            && $this->request->getData('identity') === null
+            && $this->request->getData('password') === null;
     }
 
     /**
@@ -440,9 +462,20 @@ class AccountController extends AppController
         if ($kind === null) {
             $pending['tries'] = (int)($pending['tries'] ?? 0) + 1;
             $this->logEvent(LogEntry::TWO_FACTOR_FAILED, null, $user->email);
-            if ($pending['tries'] >= self::PENDING_TRIES) {
+            // Each wrong code counts in the account, not only in the session:
+            // a new password step must not give fresh tries.
+            $attempts = (int)Configure::read('Crowd.lockout.attempts', 0);
+            $locked = $this->Users->recordFailure(
+                $user->email,
+                $attempts > 0 ? $attempts : self::CODE_LOCKOUT_ATTEMPTS,
+            );
+            if ($locked !== null) {
+                $this->logEvent(LogEntry::USER_LOCKED, null, $locked->email, [
+                    'until' => $locked->locked_until?->format('Y-m-d H:i:s'),
+                ]);
+            }
+            if ($locked !== null || $pending['tries'] >= self::PENDING_TRIES) {
                 $session->delete(self::PENDING);
-                $this->Users->recordFailure($user->email);
                 $this->Flash->error(__d('crowd', 'Too many wrong codes. Please sign in again.'));
 
                 return $this->redirect(['action' => 'login']);

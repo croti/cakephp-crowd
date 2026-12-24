@@ -162,11 +162,91 @@ class TwoFactorLoginTest extends TestCase
         $this->assertRedirect('/login');
         $this->assertFlashMessage('Too many wrong codes. Please sign in again.');
         $this->assertSessionNotHasKey(AccountController::PENDING);
-        $this->assertSame(1, $this->Users->get($this->user->id)->failed_logins);
+        // Five in a row reach the lockout.
+        $this->assertNotNull($this->Users->get($this->user->id)->locked_until);
+        $this->assertSame(1, $this->getTableLocator()->get('Crowd.Log')->find()->where(['event' => LogEntry::USER_LOCKED])->count());
 
         // The right code is too late now.
         $this->post('/login', ['crowd_code' => $this->appCode()]);
         $this->assertSessionNotHasKey('Auth');
+    }
+
+    public function testACodeNextToThePasswordDoesNotSkipTheSecondFactor(): void
+    {
+        $this->post('/login?redirect=%2Fsecret', [
+            'identity' => 'ann', 'password' => 'secret123', 'crowd_code' => '123456', 'remember_me' => '1',
+        ]);
+
+        $this->assertRedirect('/login/verify');
+        $this->assertSessionNotHasKey('Auth');
+        $this->assertSession($this->user->id, AccountController::PENDING . '.id');
+        $header = $this->_response->getHeaderLine('Set-Cookie');
+        if (str_contains($header, 'CrowdRemember=')) {
+            $this->assertMatchesRegularExpression('/CrowdRemember=[^;]*; expires=Thu, 01-Jan-1970/', $header);
+        }
+        $this->assertNull($this->Users->get($this->user->id)->last_login);
+
+        $this->carrySession();
+        $this->get('/secret');
+        $this->assertRedirectContains('/login');
+    }
+
+    public function testAWrongPasswordNextToACodeIsCounted(): void
+    {
+        $this->post('/login', ['identity' => 'ann', 'password' => 'wrong-one', 'crowd_code' => '123456']);
+
+        $this->assertResponseOk();
+        $this->assertSessionNotHasKey('Auth');
+        $this->assertSame(1, $this->Users->get($this->user->id)->failed_logins);
+        $this->assertSame(1, $this->getTableLocator()->get('Crowd.Log')->find()->where(['event' => LogEntry::LOGIN_FAILED])->count());
+    }
+
+    public function testANewPasswordStepGivesNoFreshTries(): void
+    {
+        $wrong = $this->appCode() === '000000' ? '111111' : '000000';
+        for ($round = 0; $round < 2; $round++) {
+            $this->_session = [];
+            $this->password();
+            for ($i = 0; $i < 3; $i++) {
+                if ($this->Users->get($this->user->id)->locked_until !== null) {
+                    break;
+                }
+                $this->post('/login', ['crowd_code' => $wrong]);
+                $this->carrySession();
+            }
+        }
+
+        // 3 + 2 wrong codes: locked, also against the right password and code.
+        $this->assertNotNull($this->Users->get($this->user->id)->locked_until);
+        $this->_session = [];
+        $this->post('/login', ['identity' => 'ann', 'password' => 'secret123']);
+        $this->assertNoRedirect();
+        $this->assertSessionNotHasKey(AccountController::PENDING);
+    }
+
+    public function testGuessingCodesStaysBoundedWithoutLockout(): void
+    {
+        Configure::write('Crowd.lockout.attempts', 0);
+        $wrong = $this->appCode() === '000000' ? '111111' : '000000';
+        for ($round = 0; $round < 3; $round++) {
+            $this->_session = [];
+            $this->password();
+            for ($i = 0; $i < 4; $i++) {
+                if ($this->Users->get($this->user->id)->locked_until !== null) {
+                    break;
+                }
+                $this->post('/login', ['crowd_code' => $wrong]);
+                $this->carrySession();
+            }
+        }
+
+        $this->assertNotNull($this->Users->get($this->user->id)->locked_until);
+        // Wrong passwords alone still lock nobody.
+        $this->Users->unlock($this->user);
+        for ($i = 0; $i < 12; $i++) {
+            $this->post('/login', ['identity' => 'ann', 'password' => 'wrong-one']);
+        }
+        $this->assertNull($this->Users->get($this->user->id)->locked_until);
     }
 
     public function testRecoveryCode(): void
