@@ -373,19 +373,29 @@ class UsersTable extends Table
             return null;
         }
 
-        $user->failed_logins = $user->failed_logins + 1;
+        // Counted in the database, not read, added and written back: many
+        // attempts at the same time must not slip past the lockout.
+        $count = $this->updateQuery();
+        $count->set(['failed_logins' => $count->expr('failed_logins + 1')])
+            ->where(['id' => $user->id])
+            ->execute();
         $attempts ??= (int)Configure::read('Crowd.lockout.attempts', 0);
-        $locked = $attempts > 0 && $user->failed_logins >= $attempts;
-        if ($locked) {
-            $user->locked_until = new DateTime((string)Configure::read('Crowd.lockout.duration', '+15 minutes'));
-            $user->failed_logins = 0;
+        if ($attempts <= 0) {
+            return null;
         }
-        $this->updateAll(
-            ['failed_logins' => $user->failed_logins, 'locked_until' => $user->locked_until],
-            ['id' => $user->id],
-        );
+        // Only the attempt that reaches the limit locks, once.
+        $until = new DateTime((string)Configure::read('Crowd.lockout.duration', '+15 minutes'));
+        $lock = $this->updateQuery()
+            ->set(['locked_until' => $until, 'failed_logins' => 0])
+            ->where(['id' => $user->id, 'failed_logins >=' => $attempts])
+            ->execute();
+        if ($lock->rowCount() === 0) {
+            return null;
+        }
+        $user->locked_until = $until;
+        $user->failed_logins = 0;
 
-        return $locked ? $user : null;
+        return $user;
     }
 
     /**

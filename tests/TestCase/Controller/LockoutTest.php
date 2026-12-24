@@ -38,6 +38,19 @@ class LockoutTest extends ManageTestCase
         $this->assertContains('user_locked:ann@example.com', $this->events());
     }
 
+    public function testTheCountIsKeptInTheDatabase(): void
+    {
+        $ann = $this->user('ann@example.com', [], 'Ann');
+        // Others counted meanwhile (requests at the same time): the next
+        // attempt reads the database, not a copy, and locks once.
+        $this->Users->updateAll(['failed_logins' => 7], ['id' => $ann->id]);
+
+        $this->assertNotNull($this->Users->recordFailure('ann@example.com'));
+        $this->assertTrue($this->reload($ann)->isLocked());
+        $this->assertSame(0, $this->reload($ann)->failed_logins);
+        $this->assertNull($this->Users->recordFailure('ann@example.com'), 'Locked already');
+    }
+
     public function testUserNameCountsToo(): void
     {
         $ann = $this->user('ann@example.com');

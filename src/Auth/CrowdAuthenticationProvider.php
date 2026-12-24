@@ -47,7 +47,7 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
         $signIn = ['finder' => 'signIn'] + $resolver;
 
         $authenticators = [
-            'Authentication.PrimaryKeySession' => [
+            SessionAuthenticator::class => [
                 'identifier' => [
                     'className' => 'Authentication.Token',
                     'tokenField' => 'id',
@@ -60,7 +60,7 @@ class CrowdAuthenticationProvider implements AuthenticationServiceProviderInterf
                 'urlChecker' => $urlChecker,
                 'fields' => ['username' => 'identity', 'password' => 'password'],
                 'identifier' => [
-                    'className' => 'Authentication.Password',
+                    'className' => PasswordIdentifier::class,
                     'fields' => [
                         'username' => (array)Configure::read('Crowd.identityFields', ['email']),
                         'password' => 'password',

@@ -264,7 +264,13 @@ The matrix then has a second row under each listed action, "… also on records 
 
 ## Security
 
-**Lockout.** After `Crowd.lockout.attempts` (5) failed sign-ins in a row an account cannot sign in for `Crowd.lockout.duration` (15 minutes), not even with the right password. The answer stays "e-mail address, user name or password not correct", so it tells nobody which accounts exist; sessions already open go on. A password reset or the *Unlock* button in the management pages lifts it. Failed sign-ins and lockouts are logged.
+**Lockout.** After `Crowd.lockout.attempts` (5) failed sign-ins in a row an account cannot sign in for `Crowd.lockout.duration` (15 minutes), not even with the right password. The answer stays "e-mail address, user name or password not correct", so it tells nobody which accounts exist; sessions already open go on. A password reset or the *Unlock* button in the management pages lifts it. Failed sign-ins and lockouts are logged. The count is kept in the database in one step, so many attempts at the same time do not slip past it. Unknown, locked and unconfirmed accounts take as long to answer as real ones (the password is hashed anyway). The e-mail of "Forgot password" goes out only to existing accounts; with a slow mail server that can still be told apart by time.
+
+**A new password signs out other devices.** The session holds a stamp of the password hash: after a change in the profile, a reset or a new password set in the management pages, sessions on other devices end with their next page; the session that changed it goes on. "Stay signed in" cookies stop working as well.
+
+**Set `App.fullBaseUrl` in production.** Links in e-mails (confirm, reset, invitation) are built with it. If the app fills it from the `Host` header of the request, as the CakePHP skeleton does when it is not set, a forged header puts a foreign address into the reset link. CakePHP's `HostHeaderMiddleware` checks this.
+
+No rate limit per IP address is built in: use the web server or a proxy for that (for example nginx `limit_req` or fail2ban on the sign-in page).
 
 **Two-factor sign-in.** See [below](#two-factor-sign-in).
 

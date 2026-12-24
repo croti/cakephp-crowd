@@ -5,6 +5,7 @@ namespace Crowd\Controller\Manage;
 
 use Cake\Core\Configure;
 use Cake\Http\Response;
+use Crowd\Auth\SessionAuthenticator;
 use Crowd\CrowdPlugin;
 use Crowd\Mailer\UserMailer;
 use Crowd\Model\Entity\LogEntry;
@@ -143,6 +144,11 @@ class UsersController extends AppController
                 $changes['profile'] = $profile;
             }
             if ($this->checkSuper($user, $before) && $this->Users->save($user)) {
+                // A new password of one's own: this session goes on, other
+                // devices are signed out.
+                if ($user->id === $this->me()->id && isset($changes['password'])) {
+                    SessionAuthenticator::restamp($this->request->getSession(), $user);
+                }
                 if ($changes !== []) {
                     $this->audit(LogEntry::USER_CHANGED, $user->email, $changes);
                 }

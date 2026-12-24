@@ -11,6 +11,7 @@ use Cake\Http\Cookie\Cookie;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 use Cake\Utility\Inflector;
+use Crowd\Auth\SessionAuthenticator;
 use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\LogEntry;
 use Crowd\Model\Entity\User;
@@ -268,9 +269,10 @@ class ProfileController extends AppController
                 $user->setError('current_password', __d('crowd', 'The current password is not correct.'));
             }
             if (!$user->hasErrors() && $this->Users->save($user)) {
-                // Keep the session; other devices' "stay signed in" cookies
-                // stop working, as they include the old password hash.
+                // Keep this session. Other devices are signed out, and their
+                // "stay signed in" cookies stop working (both go by the hash).
                 $this->Authentication->setIdentity($user);
+                SessionAuthenticator::restamp($this->request->getSession(), $user);
                 $this->logEvent(LogEntry::PASSWORD_CHANGED, $user, $user->email);
                 $this->Flash->success(__d('crowd', 'Your password is changed.'));
 
