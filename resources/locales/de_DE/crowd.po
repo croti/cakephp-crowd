@@ -251,6 +251,9 @@ msgstr "Diese E-Mail-Adresse wird schon verwendet."
 msgid "This user name is already taken."
 msgstr "Dieser Benutzername ist schon vergeben."
 
+msgid "The password may have at most {0} characters."
+msgstr "Das Passwort darf höchstens {0} Zeichen haben."
+
 msgid "The password needs at least {0} characters."
 msgstr "Das Passwort braucht mindestens {0} Zeichen."
 
@@ -508,6 +511,9 @@ msgstr "Optional; zum Anmelden statt der E-Mail-Adresse."
 
 msgid "Leave empty to keep the password."
 msgstr "Leer lassen, um das Passwort zu behalten."
+
+msgid "Change your own e-mail address and password in your profile."
+msgstr "Ihre eigene E-Mail-Adresse und Ihr Passwort ändern Sie in Ihrem Profil."
 
 msgid "Status"
 msgstr "Status"

@@ -475,6 +475,10 @@ msgstr ""
 msgid "Unknown browser"
 msgstr ""
 
+#: ./plugins/Crowd/src/Validation/PasswordRules.php:56
+msgid "The password may have at most {0} characters."
+msgstr ""
+
 #: ./plugins/Crowd/src/Validation/PasswordRules.php:53
 msgid "The password needs at least {0} characters."
 msgstr ""
@@ -905,6 +909,10 @@ msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Users/form.php:60
 msgid "Leave empty to keep the password."
+msgstr ""
+
+#: ./plugins/Crowd/templates/Manage/Users/form.php:48
+msgid "Change your own e-mail address and password in your profile."
 msgstr ""
 
 #: ./plugins/Crowd/templates/Manage/Users/form.php:65

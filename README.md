@@ -270,6 +270,12 @@ The matrix then has a second row under each listed action, "… also on records 
 
 **Set `App.fullBaseUrl` in production.** Links in e-mails (confirm, reset, invitation) are built with it. If the app fills it from the `Host` header of the request, as the CakePHP skeleton does when it is not set, a forged header puts a foreign address into the reset link. CakePHP's `HostHeaderMiddleware` checks this.
 
+**Sign out only by POST.** `/logout` by GET shows a button; a link or picture on another site signs nobody out. The same for `/impersonation/stop`: GET leads to the profile with the button.
+
+**One's own e-mail address and password** change only in the profile, which asks for the current password; the management pages leave them alone for the signed-in user, and reset, unlock and "send link" are not offered for oneself. A new e-mail address or password ends the links still open (reset, invitation, confirmation).
+
+**Passwords** may have at most 72 characters (bcrypt reads no more). Hashes with older settings are renewed at the next sign-in; that ends sessions on other devices once, like a new password.
+
 No rate limit per IP address is built in: use the web server or a proxy for that (for example nginx `limit_req` or fail2ban on the sign-in page).
 
 **Two-factor sign-in.** See [below](#two-factor-sign-in).

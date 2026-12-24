@@ -43,12 +43,16 @@ $hasProfile = !$new && CrowdPlugin::profileTable() !== null && is_string($detail
                     'type' => 'email',
                     'label' => __d('crowd', 'E-mail address'),
                     'autocomplete' => 'off',
-                ]]) ?>
+                ] + ($isMe ? [
+                    'disabled' => true,
+                    'help' => __d('crowd', 'Change your own e-mail address and password in your profile.'),
+                ] : [])]) ?>
                 <?= $this->element('Crowd.crowd/field', ['field' => 'username', 'options' => [
                     'label' => __d('crowd', 'User name'),
                     'autocomplete' => 'off',
                     'help' => __d('crowd', 'Optional; to sign in instead of the e-mail address.'),
                 ]]) ?>
+                <?php if (!$isMe) : ?>
                 <?= $this->element('Crowd.crowd/field', ['field' => 'password', 'options' => [
                     'type' => 'password',
                     'label' => $new ? __d('crowd', 'Password') : __d('crowd', 'New password'),
@@ -59,6 +63,7 @@ $hasProfile = !$new && CrowdPlugin::profileTable() !== null && is_string($detail
                         ? \Crowd\Validation\PasswordRules::hint()
                         : \Crowd\Validation\PasswordRules::hint() . ' ' . __d('crowd', 'Leave empty to keep the password.'),
                 ]]) ?>
+                <?php endif; ?>
                 <?php if (!$isMe) : ?>
                     <?= $this->element('Crowd.crowd/field', ['field' => 'status', 'options' => [
                         'type' => 'select',

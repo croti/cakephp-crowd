@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 namespace Crowd\Model\Table;
 
+use ArrayObject;
 use Cake\Core\Configure;
 use Cake\Datasource\EntityInterface;
+use Cake\Event\EventInterface;
 use Cake\I18n\DateTime;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
+use Cake\ORM\TableRegistry;
 use Cake\Validation\Validator;
 use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\User;
@@ -59,6 +62,38 @@ class UsersTable extends Table
                 'cascadeCallbacks' => true,
             ]);
         }
+    }
+
+    /**
+     * An empty user name is none (null): the unique index allows many of those.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \ArrayObject<string, mixed> $data Request data
+     * @param \ArrayObject<string, mixed> $options Options
+     * @return void
+     */
+    public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options): void
+    {
+        if (isset($data['username']) && is_string($data['username']) && trim($data['username']) === '') {
+            $data['username'] = null;
+        }
+    }
+
+    /**
+     * A new e-mail address or password: links still open (reset, invitation,
+     * confirmation) stop working; they may have gone to the old address.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\ORM\Table> $event Event
+     * @param \Crowd\Model\Entity\User $user User
+     * @param \ArrayObject<string, mixed> $options Options
+     * @return void
+     */
+    public function afterSave(EventInterface $event, User $user, ArrayObject $options): void
+    {
+        if ($user->isNew() || (!$user->isDirty('email') && !$user->isDirty('password'))) {
+            return;
+        }
+        TableRegistry::getTableLocator()->get('Crowd.Tokens')->deleteAll(['user_id' => $user->id, 'used IS' => null]);
     }
 
     /**

@@ -5,7 +5,6 @@ namespace Crowd\Controller\Manage;
 
 use Cake\Core\Configure;
 use Cake\Http\Response;
-use Crowd\Auth\SessionAuthenticator;
 use Crowd\CrowdPlugin;
 use Crowd\Mailer\UserMailer;
 use Crowd\Model\Entity\LogEntry;
@@ -144,11 +143,6 @@ class UsersController extends AppController
                 $changes['profile'] = $profile;
             }
             if ($this->checkSuper($user, $before) && $this->Users->save($user)) {
-                // A new password of one's own: this session goes on, other
-                // devices are signed out.
-                if ($user->id === $this->me()->id && isset($changes['password'])) {
-                    SessionAuthenticator::restamp($this->request->getSession(), $user);
-                }
                 if ($changes !== []) {
                     $this->audit(LogEntry::USER_CHANGED, $user->email, $changes);
                 }
@@ -213,7 +207,7 @@ class UsersController extends AppController
     {
         $this->request->allowMethod(['post']);
         $user = $this->Users->get($id, contain: ['Roles']);
-        if (!$this->mayTouch($user)) {
+        if (!$this->mayTouch($user, true)) {
             return $this->redirect(['action' => 'index']);
         }
         $this->Users->unlock($user);
@@ -234,7 +228,7 @@ class UsersController extends AppController
     {
         $this->request->allowMethod(['post']);
         $user = $this->Users->get($id, contain: ['Roles']);
-        if (!$this->mayTouch($user)) {
+        if (!$this->mayTouch($user, true)) {
             return $this->redirect(['action' => 'index']);
         }
         (new TwoFactor())->disable($user);
@@ -280,7 +274,7 @@ class UsersController extends AppController
     {
         $this->request->allowMethod(['post']);
         $user = $this->Users->get($id, contain: ['Roles']);
-        if (!$this->mayTouch($user)) {
+        if (!$this->mayTouch($user, true)) {
             return $this->redirect(['action' => 'index']);
         }
         if ($user->status === User::STATUS_BLOCKED) {
@@ -428,7 +422,9 @@ class UsersController extends AppController
         }
         $data['roles'] = ['_ids' => array_values(array_unique($ids))];
         if ($user !== null && $user->id === $this->me()->id) {
-            unset($data['status']);
+            // One's own e-mail address and password only in the profile,
+            // which asks for the current password.
+            unset($data['status'], $data['email'], $data['password']);
         }
 
         return $data;

@@ -39,7 +39,7 @@ $brand = is_string($brand) && $brand !== '' ? $brand : __d('crowd', 'Home');
                         \Crowd\CrowdPlugin::profileUrl(),
                         ['class' => 'link-body-emphasis text-decoration-none'],
                     ) ?>
-                    <?= $this->Html->link(
+                    <?= $this->Form->postLink(
                         __d('crowd', 'Sign out'),
                         ['plugin' => 'Crowd', 'prefix' => false, 'controller' => 'Account', 'action' => 'logout'],
                         ['class' => 'btn btn-sm btn-outline-secondary'],

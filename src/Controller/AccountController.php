@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 namespace Crowd\Controller;
 
+use Authentication\AuthenticationService;
 use Authentication\Authenticator\FormAuthenticator;
+use Authentication\Identifier\PasswordIdentifier as BasePasswordIdentifier;
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\Http\Cookie\Cookie;
@@ -110,6 +113,9 @@ class AccountController extends AppController
                 instanceof FormAuthenticator;
             if ($this->request->is('post') && $byPassword) {
                 $user = $this->Authentication->getIdentity()?->getOriginalData();
+                if ($user instanceof User) {
+                    $this->rehash($user);
+                }
                 if ($user instanceof User && $this->needsSecondFactor($user)) {
                     return $this->startSecondFactor($user, $target);
                 }
@@ -144,6 +150,28 @@ class AccountController extends AppController
         $this->set('remember', is_string(Configure::read('Crowd.remember.cookie')));
 
         return null;
+    }
+
+    /**
+     * The password was right but hashed with older settings (PHP 8.4 raised
+     * the bcrypt cost): hash it anew. Sessions on other devices end then,
+     * like after a new password.
+     *
+     * @param \Crowd\Model\Entity\User $user User
+     * @return void
+     */
+    protected function rehash(User $user): void
+    {
+        $service = $this->Authentication->getAuthenticationService();
+        $identifier = $service instanceof AuthenticationService ? $service->getIdentificationProvider() : null;
+        if (!$identifier instanceof BasePasswordIdentifier || !$identifier->needsPasswordRehash()) {
+            return;
+        }
+        $hash = (new DefaultPasswordHasher())->hash((string)$this->request->getData('password'));
+        $this->Users->updateAll(['password' => $hash], ['id' => $user->id]);
+        // The middleware stores the identity after this page: with the new hash.
+        $user->set('password', $hash, ['setter' => false]);
+        $user->setDirty('password', false);
     }
 
     /**
@@ -224,7 +252,17 @@ class AccountController extends AppController
     public function logout(): ?Response
     {
         $this->request->allowMethod(['get', 'post']);
-        if ($this->Authentication->getResult()?->isValid()) {
+        $signedIn = (bool)$this->Authentication->getResult()?->isValid();
+        // Only a POST signs out: a link or picture on another site must not.
+        // GET shows a button for it.
+        if ($this->request->is('get')) {
+            if (!$signedIn) {
+                return $this->redirect((string)Configure::read('Crowd.account.logoutRedirect', '/'));
+            }
+
+            return null;
+        }
+        if ($signedIn) {
             $user = $this->Authentication->getIdentity()?->getOriginalData();
             $this->logEvent(LogEntry::LOGOUT, $user instanceof User ? $user : null);
             $this->Authentication->logout();

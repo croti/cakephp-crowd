@@ -105,6 +105,45 @@ class ProfileTest extends TestCase
         $this->assertSession($this->user->id, 'Auth');
     }
 
+    public function testANewPasswordEndsOpenLinks(): void
+    {
+        /** @var \Crowd\Model\Table\TokensTable $tokens */
+        $tokens = $this->getTableLocator()->get('Crowd.Tokens');
+        $plain = $tokens->issue($this->user, 'password_reset');
+        $this->signIn();
+        $this->post('/profile/password', [
+            'current_password' => 'secret123', 'password' => 'brandnew1', 'password_confirm' => 'brandnew1',
+        ]);
+
+        $this->assertRedirect('/profile');
+        $this->assertNull($tokens->findValid($plain, 'password_reset'));
+    }
+
+    public function testANewEmailEndsOpenLinks(): void
+    {
+        /** @var \Crowd\Model\Table\TokensTable $tokens */
+        $tokens = $this->getTableLocator()->get('Crowd.Tokens');
+        $plain = $tokens->issue($this->user, 'password_reset');
+        // Other changes keep them.
+        $this->Users->saveOrFail($this->Users->patchEntity($this->Users->get($this->user->id), ['name' => 'Ann']));
+        $this->assertNotNull($tokens->findValid($plain, 'password_reset'));
+
+        $this->Users->saveOrFail($this->Users->patchEntity($this->Users->get($this->user->id), ['email' => 'ann@example.org']));
+        $this->assertNull($tokens->findValid($plain, 'password_reset'));
+    }
+
+    public function testPasswordsHaveAMaximum(): void
+    {
+        $this->signIn();
+        $long = str_repeat('Ab3xQ', 15);
+        $this->post('/profile/password', [
+            'current_password' => 'secret123', 'password' => $long, 'password_confirm' => $long,
+        ]);
+
+        $this->assertResponseContains('The password may have at most 72 characters.');
+        $this->assertTrue($this->passwordIs('secret123'));
+    }
+
     public function testNewPasswordRules(): void
     {
         $this->signIn();

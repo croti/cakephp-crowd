@@ -231,7 +231,8 @@ class ProfileController extends AppController
     public function stopImpersonating(): ?Response
     {
         $this->request->allowMethod(['get', 'post']);
-        if (!$this->impersonating()) {
+        // Only a POST: GET goes to the profile, which has the button.
+        if (!$this->request->is('post') || !$this->impersonating()) {
             return $this->redirect(CrowdPlugin::profileUrl());
         }
         $user = $this->Authentication->getIdentity()?->getOriginalData();

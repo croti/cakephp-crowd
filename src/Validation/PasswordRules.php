@@ -20,6 +20,11 @@ class PasswordRules
     public const PERSONAL = 'crowd_personal';
 
     /**
+     * Longest password, in bytes (what bcrypt reads).
+     */
+    public const MAX_BYTES = 72;
+
+    /**
      * Very common passwords, lower-case.
      *
      * @var list<string>
@@ -47,6 +52,11 @@ class PasswordRules
     {
         $rules = static::config();
 
+        // bcrypt reads only the first 72 bytes: a longer one would be cut short unseen.
+        $validator->add('password', 'maxBytes', [
+            'rule' => fn($value): bool => strlen((string)$value) <= static::MAX_BYTES,
+            'message' => __d('crowd', 'The password may have at most {0} characters.', static::MAX_BYTES),
+        ]);
         $validator->add('password', 'minLength', [
             // The plain password, before the entity hashes it.
             'rule' => ['minLength', $rules['minLength']],

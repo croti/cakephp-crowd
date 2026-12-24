@@ -6,6 +6,7 @@ namespace Crowd\Test\TestCase\Controller;
 use Cake\Core\Configure;
 use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
+use Crowd\Auth\SessionAuthenticator;
 use Crowd\CrowdPlugin;
 use Crowd\Model\Entity\User;
 use Crowd\Model\Table\UsersTable;
@@ -187,6 +188,39 @@ class AccountTest extends TestCase
         $this->assertRedirect('/');
         $this->assertSessionNotHasKey('Auth');
         $this->assertFlashElement('flash/success');
+    }
+
+    public function testLogoutByGetOnlyShowsTheButton(): void
+    {
+        // A link or picture on another site must not sign anybody out.
+        $this->session(['Auth' => $this->user->id]);
+        $this->get('/logout');
+
+        $this->assertResponseOk();
+        $this->assertSession($this->user->id, 'Auth');
+        $this->assertResponseContains('action="/logout"');
+
+        // Guests just go on.
+        $this->_session = [];
+        $this->get('/logout');
+        $this->assertRedirect('/');
+    }
+
+    public function testOldHashesAreRenewedAtSignIn(): void
+    {
+        // A hash with an older cost, as from before PHP 8.4.
+        $old = password_hash('secret123', PASSWORD_BCRYPT, ['cost' => 4]);
+        $this->Users->updateAll(['password' => $old], ['id' => $this->user->id]);
+
+        $this->post('/login', ['identity' => 'ann', 'password' => 'secret123']);
+
+        $this->assertSession($this->user->id, 'Auth');
+        $hash = (string)$this->Users->get($this->user->id)->password;
+        $this->assertNotSame($old, $hash);
+        $this->assertFalse(password_needs_rehash($hash, PASSWORD_DEFAULT));
+        $this->assertTrue(password_verify('secret123', $hash));
+        // The session's stamp follows the new hash: the next page still knows her.
+        $this->assertSession(SessionAuthenticator::stamp(['password' => $hash]), SessionAuthenticator::STAMP_KEY);
     }
 
     public function testOtherAccountPath(): void

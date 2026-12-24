@@ -109,8 +109,12 @@ class CronyxUserMenuTest extends ManageTestCase
         $first = Configure::read('Cronyx.admin.user.links')[0];
         $this->assertSame(['Back to my account', '/impersonation/stop'], [$first['label'], Router::url($first['url'])]);
 
-        // A link is a GET: that works too.
+        // A link is a GET: it leads to the profile with the button, only a POST stops.
         $this->get('/impersonation/stop');
+        $this->assertRedirect('/profile');
+        $this->assertSession($ann->id, 'Auth');
+        $this->enableCsrfToken();
+        $this->post('/impersonation/stop');
         $this->assertSession($this->admin->id, 'Auth');
     }
 

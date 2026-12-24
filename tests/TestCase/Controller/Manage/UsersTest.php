@@ -250,6 +250,47 @@ class UsersTest extends ManageTestCase
         $this->assertFlashMessage('A link to set a new password is sent.');
     }
 
+    public function testOwnEmailAndPasswordOnlyInTheProfile(): void
+    {
+        $this->signIn($this->admin);
+        $this->get('/admin/crowd/users/edit/' . $this->admin->id);
+        $this->assertResponseContains('Change your own e-mail address and password in your profile.');
+        $this->assertResponseNotContains('name="password"');
+
+        $hash = $this->reload($this->admin)->password;
+        $this->post('/admin/crowd/users/edit/' . $this->admin->id, [
+            'email' => 'taken-over@example.com',
+            'password' => 'brandnew12',
+            'name' => 'Admin',
+            'roles' => ['_ids' => [$this->super->id]],
+        ]);
+
+        $this->assertRedirect();
+        $this->assertSame('admin@example.com', $this->reload($this->admin)->email);
+        $this->assertSame($hash, $this->reload($this->admin)->password);
+    }
+
+    public function testNotOnOneself(): void
+    {
+        $this->signIn($this->admin);
+        foreach (['reset-two-factor', 'unlock', 'send-link'] as $action) {
+            $this->post('/admin/crowd/users/' . $action . '/' . $this->admin->id);
+            $this->assertFlashMessage('You cannot do this to yourself.', 'flash', $action);
+        }
+    }
+
+    public function testEmptyUserNamesTwice(): void
+    {
+        $this->signIn($this->admin);
+        foreach (['one@example.com', 'two@example.com'] as $email) {
+            $this->post('/admin/crowd/users/add', [
+                'email' => $email, 'username' => '', 'password' => 'secret-pass1', 'status' => 'active',
+            ]);
+            $this->assertRedirect();
+        }
+        $this->assertSame(2, $this->Users->find()->where(['username IS' => null, 'email IN' => ['one@example.com', 'two@example.com']])->count());
+    }
+
     public function testImpersonateAndBack(): void
     {
         $ann = $this->user('ann@example.com', [$this->editor], 'Ann');

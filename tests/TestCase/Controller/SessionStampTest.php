@@ -96,26 +96,6 @@ class SessionStampTest extends ManageTestCase
         $this->assertSession(SessionAuthenticator::stamp($ann), SessionAuthenticator::STAMP_KEY);
     }
 
-    public function testOwnNewPasswordInTheManagementPagesKeepsTheSession(): void
-    {
-        $other = $this->signedIn($this->admin);
-
-        $this->post('/admin/crowd/users/edit/' . $this->admin->id, [
-            'email' => 'admin@example.com',
-            'password' => 'brandnew12',
-            'roles' => ['_ids' => [$this->super->id]],
-        ]);
-        $this->assertRedirect('/admin/crowd/users/edit/' . $this->admin->id);
-        $this->carrySession();
-
-        $this->get('/admin/crowd');
-        $this->assertResponseOk();
-
-        $this->_session = $other;
-        $this->get('/admin/crowd');
-        $this->assertRedirectContains('/login');
-    }
-
     public function testImpersonationAndBack(): void
     {
         $ann = $this->user('ann@example.com', [$this->editor], 'Ann');
